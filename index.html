@@ -7,1377 +7,367 @@
   <title>머스캣 - 칭찬스티커</title>
   <link rel="icon" href="img/icon.jpg">
   <style>
+    /* One walk through the vineyard, morning to night. The pictures are the app's own (public/assets); nothing loads from another site. */
     @font-face { font-family: "Gowun Batang"; src: url(fonts/GowunBatang-Bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+    /* The app's UI font, whole file: its licence keeps the name for unmodified fonts. Only Korean pages load it. */
+    @font-face { font-family: "NanumSquare Neo"; src: url(fonts/NanumSquareNeoTTF-bRg.woff) format("woff"); font-weight: 400; font-display: swap; }
     :root {
-      --paper: #FDF6E8;
-      --surface: #FFFFFF;
-      --layer: #F7F1EA;
-      --ink: #3A2F3D;
-      --ink-soft: #6B5F66;
-      --line-pill: #E5DACE;
-      --line-rule: #CFC5B8;
-      --grape: #8F6FAE;
-      --vine-deep: #87A74D;
-      --vine: #A8C76B;
-      --gold: #F2C572;
-      --fox: #E9782C;
-      --shadow-card: 0 1px 0 rgba(58, 47, 61, 0.06), 0 6px 18px rgba(83, 57, 42, 0.08);
-      --shadow-phone: 0 2px 4px rgba(58, 47, 61, 0.08), 0 14px 30px rgba(83, 57, 42, 0.10);
-      --shadow-icon: 0 8px 22px rgba(83, 57, 42, 0.16);
-      --font-serif: "Gowun Batang", "Hiragino Mincho ProN", "AppleMyungjo", serif;
-      --font-sans: -apple-system, "Apple SD Gothic Neo", "Hiragino Sans", system-ui, sans-serif;
+      --paper: #FDF6E8; --ink: #3A2F3D; --soft: #6B5F66; --rule: #E5DACE; --vine: #AAB65C; --grape: #865F84;
+      --morning: #FEF9E5; --afternoon: #FEEBCB; --night: #AFAFC3;
+      --serif: "Gowun Batang", "Hiragino Mincho ProN", "AppleMyungjo", serif;
+      --sans: -apple-system, "Apple SD Gothic Neo", "Hiragino Sans", system-ui, sans-serif;
     }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      background-color: var(--paper);
-      color: var(--ink);
-      -webkit-font-smoothing: antialiased;
-    }
-
-    :lang(ko) {
-      word-break: keep-all;
-    }
-
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; scroll-padding-top: 110px; }
+    body { margin: 0; font: 16px/1.65 var(--sans); }
+    :lang(ko) { word-break: keep-all; }
+    :lang(ko) body { --sans: "NanumSquare Neo", -apple-system, "Apple SD Gothic Neo", sans-serif; font-family: var(--sans); }
     /* The foxes' Japanese is spaced hiragana (分かち書き): wrap at the spaces, never inside a word */
-    :lang(ja) .fox-bubble,
-    :lang(ja) .fox-trait,
-    :lang(ja) #foxes-heading {
-      word-break: keep-all;
+    :lang(ja) .line, :lang(ja) .fox-trait, :lang(ja) figcaption, :lang(ja) #foxes-heading { word-break: keep-all; }
+    img { display: block; max-width: 100%; height: auto; }
+    a { color: inherit; }
+    button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 2px solid var(--grape); outline-offset: 3px; border-radius: 6px; }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3, .fox-name, .line { font-family: var(--serif); font-weight: 700; }
+    h2 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.3; text-align: center; text-wrap: balance; }
+    .lead, .step p, .note, .fox-trait, figcaption { text-wrap: balance; }
+    .lead { max-width: 520px; margin: 18px auto 0; color: var(--soft); text-align: center; }
+    .col { position: relative; z-index: 1; width: min(100% - 40px, 1080px); margin: 0 auto; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    header { background: var(--morning); }
+    header .col { display: flex; align-items: center; justify-content: space-between; padding: 8px 0 4px; }
+    .wordmark { display: inline-flex; align-items: center; min-height: 44px; }
+    .wordmark img { width: auto; height: 28px; }
+    .langs { display: flex; align-items: center; color: var(--soft); font-size: 13px; }
+    .langs button { min-width: 44px; min-height: 44px; padding: 0 6px; }
+    .langs button[aria-current="true"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--vine); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+
+    /* The app's progress vine: 14 places in one row, in units of its 390 wide screen */
+    .vine { position: sticky; top: 0; z-index: 20; background: var(--morning); transition: background-color .6s; }
+    .vine::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px; background: inherit; -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent); pointer-events: none; }
+    .vine[data-part="afternoon"] { background: #FDF0D6; }
+    .vine[data-part="night"] { background: #D6D4DF; }
+    .vine div { --u: calc(min(100vw, 640px) / 390); position: relative; width: calc(390 * var(--u)); height: calc(55 * var(--u)); margin: 0 auto; }
+    .vine .twig { position: absolute; left: 0; top: calc(8 * var(--u)); width: 100%; }
+    .slot { position: absolute; left: calc((13 + 26.2 * var(--i)) * var(--u)); top: calc(27 * var(--u)); width: calc(24 * var(--u)); height: calc(24 * var(--u)); }
+    .slot img { position: absolute; inset: 0; width: 100%; }
+    .slot .full { transform: scale(0); transition: transform .4s cubic-bezier(.2, 1.6, .4, 1); }
+    .slot.on .full { transform: none; }
+    .slot.on .empty { opacity: 0; }
+    /* What a place brings sits above it, as in the app: the gift box at the 7th grape, a friend's shadow at the 14th (components/kid-screen.tsx) */
+    .mark { position: absolute; left: 50%; bottom: calc(100% + 3 * var(--u)); translate: -50% 0; display: flex; justify-content: center; transition: opacity .4s; }
+    .slot .mark img { position: static; inset: auto; width: calc(24 * var(--u)); max-width: none; }
+    .slot .mark .gift + .gift { position: absolute; left: 0; top: 0; }
+    .mark.who { bottom: calc(100% + 2 * var(--u)); }
+    .gift + .gift, .vine.boxed .gift { opacity: 0; }
+    .vine.boxed .gift + .gift { opacity: 1; }
+    .who i { display: block; width: calc(21 * var(--u)); aspect-ratio: 340 / 400; background: #6a5870; -webkit-mask: url(img/leo.webp) center / 100% 100% no-repeat; mask: url(img/leo.webp) center / 100% 100% no-repeat; }
+    .vine.ripe .who { opacity: 0; }
+
+    /* Hills: the app's background, turned over at each edge so it runs on as wide as the window. 114%: the painting pales at its sides */
+    section { position: relative; overflow-x: clip; }
+    .hills, .path { position: absolute; left: 50%; z-index: 0; display: flex; transform: translateX(-50%); pointer-events: none; --w: clamp(560px, 62vw, 1100px); }
+    .hills i, .path i { flex: none; width: calc(var(--w) + 1px); margin-right: -1px; background: 50% 100% / 114% auto no-repeat; }
+    .hills i { height: calc(var(--w) * 637 / 780); }
+    .path i { height: calc(var(--w) * 319 / 780); background-position: 50% 0; }
+    .hills i:nth-child(even), .path i:nth-child(even) { transform: scaleX(-1); }
+    .hills { -webkit-mask: linear-gradient(transparent, #000 34%); mask: linear-gradient(transparent, #000 34%); }
+    .path { -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); }
+
+    .hero { padding: 40px 0 0; background: linear-gradient(var(--morning) 80%, var(--paper) 96%); text-align: center; overflow: clip; }
+    h1 { font-size: clamp(34px, 5vw, 54px); line-height: 1.22; }
+    h1 span { display: block; }
+    .soon { display: inline-block; margin-top: 22px; padding: 10px 20px; border: 1px solid var(--vine); border-radius: 999px; background: var(--paper); font-size: 14px; line-height: 1.4; }
+    .scene { width: min(100%, 620px); margin: 34px auto 0; }
+    .scene img { width: 100%; aspect-ratio: 1179 / 1440; object-fit: cover; object-position: 50% 88%; border-radius: 16px; box-shadow: 0 12px 32px rgba(58, 47, 61, .1); }
+    .hero .hills { bottom: 0; }
+    .hero .col:last-child { padding-bottom: 70px; }
+
+    .how { padding: 110px 0 0; }
+    .steps { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 40px; margin-top: 64px; text-align: center; }
+    .step { position: relative; }
+    .stage { position: relative; z-index: 1; width: 260px; height: 230px; margin: 0 auto; }
+    .stage > * { position: absolute; }
+    .sign { left: 65px; bottom: 0; width: 130px; }
+    .sign > img:first-child { width: 100%; }
+    /* the sign's cream disc: centre 29, 27 of 58 x 88 */
+    .sign > img + img { position: absolute; left: 50%; top: 30.5%; width: 46%; transform: translate(-50%, -50%); }
+    .step h3 { margin-top: 34px; font-size: 24px; line-height: 1.35; }
+    .step p { max-width: 300px; margin: 10px auto 0; }
+    .steps > .path { top: 120px; --w: clamp(560px, 62vw, 800px); }
+    .step .path { display: none; }
+    .finger { left: 136px; top: 96px; width: 92px; overflow: visible; animation: tap 3.2s ease-in-out infinite; }
+
+    .foxes { margin-top: 150px; padding: 90px 0 110px; background: linear-gradient(var(--paper), var(--afternoon) 22%, #FDF1DA 55%, var(--paper)); overflow: clip; }
+    /* the foxes sit at the foot of the hills, so their names stay on plain paper */
+    .friends .hills { --w: clamp(560px, 62vw, 760px); top: calc(var(--fox) * 400 / 340 + 40px - var(--w) * 637 / 780); z-index: -1; }
+    .friends { --fox: 190px; position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; max-width: 720px; margin: 150px auto 0; }
+    .fox { display: flex; flex-direction: column; align-items: center; padding: 8px; }
+    .fox img { width: var(--fox); transition: transform .25s; }
+    .fox:hover img { transform: translateY(-4px); }
+    .fox-name { margin-top: 26px; font-size: 24px; line-height: 1.4; border-bottom: 2px solid transparent; }
+    .fox[aria-pressed="true"] .fox-name { border-color: var(--vine); }
+    .fox-trait { max-width: 280px; margin-top: 8px; color: var(--soft); }
+    /* the card the fox speaks on in the app, stretched from its middle so the painted edge and leaf keep their shape */
+    .card { display: flex; align-items: center; gap: 28px; width: min(100%, 660px); min-height: 200px; margin: 48px auto 0; padding: 10px 24px; border: 24px solid transparent; border-image: url(img/card.webp) 90 fill / 36px / 0; text-align: left; }
+    .card img { flex: none; width: 124px; }
+    .line { display: block; transition: opacity .2s; }
+    .line:first-child { font-size: 26px; line-height: 1.4; }
+    .line + .line { margin-top: 6px; color: var(--soft); font-size: 17px; line-height: 1.5; }
+    .card.turning .line { opacity: 0; }
+    .note { margin-top: 22px; color: var(--soft); font-size: 14px; text-align: center; }
+
+    .screens { padding: 60px 0 0; }
+    .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 52px; }
+    figure { margin: 0; }
+    .phone { padding: 6px; border-radius: 34px; background: var(--ink); box-shadow: 0 0 0 2px #D8D2C4, 0 14px 32px rgba(58, 47, 61, .13); }
+    .phone img { width: 100%; border-radius: 28px; }
+    figcaption { margin-top: 18px; color: var(--soft); font-size: 14px; line-height: 1.5; text-align: center; }
+
+    .parents { padding: 150px 0 0; }
+    .points { display: grid; grid-template-columns: 1fr 1fr; gap: 44px 70px; max-width: 860px; margin: 52px auto 0; }
+    .points h3 { font-size: 19px; line-height: 1.4; }
+    .points p { margin-top: 8px; color: var(--soft); }
+    .trust { margin-top: 72px; color: var(--soft); text-align: center; }
+    .trust span { white-space: nowrap; }
+
+    /* Text on the evening sky stays in the dark ink: the softer one is too faint there */
+    .night { --sky: calc(clamp(560px, 62vw, 1100px) * .80); margin-top: 120px; padding-top: 60px; background: linear-gradient(var(--paper), #E4E0E6 45%, var(--night)) 0 0 / 100% calc(100% - var(--sky) + 1px) no-repeat; overflow: clip; }
+    .faq { max-width: 760px; margin: 40px auto 0; padding-bottom: 30px; }
+    details { border-bottom: 1px solid rgba(58, 47, 61, .16); }
+    details:last-child { border: 0; }
+    summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 0; list-style: none; cursor: pointer; font-size: 17px; }
+    summary::-webkit-details-marker { display: none; }
+    summary svg { flex: none; width: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; transition: transform .2s; }
+    details[open] svg { transform: rotate(45deg); }
+    details p { padding: 0 40px 24px 0; }
+    .close { position: relative; height: var(--sky); }
+    /* the painted night has a dark patch in its top corner, which turning over doubles into a square: plain colours up there, the painting from the pink down */
+    .close { background: linear-gradient(var(--night), #CDCCD3 26%, #DDD2D2 40%, #ECE3D0 54%, #FCF3DB 92%); }
+    .close .hills { bottom: 0; -webkit-mask: linear-gradient(transparent 14%, #000 46%); mask: linear-gradient(transparent 14%, #000 46%); }
+    .far { position: absolute; left: 50%; bottom: 21%; width: clamp(92px, 11vw, 170px); filter: brightness(.94) saturate(.85); }
+    .barn { transform: translateX(calc(-50% - clamp(128px, 24vw, 400px))); }
+    .line-up { transform: translateX(calc(-50% + clamp(128px, 24vw, 400px))); }
+    /* forest friends: the fifteen animals in two rows under the two foxes, centred, the second row too */
+    .more { margin-top: 44px; text-align: center; }
+    .forest { --n: 8; --gap: 6px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px var(--gap); max-width: 800px; margin: 18px auto 0; padding: 0; list-style: none; }
+    .forest li { width: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n)); }
+    .forest img { display: block; width: 100%; max-width: 88px; height: auto; margin: 0 auto; }
+    .asleep { position: absolute; z-index: 1; left: 50%; bottom: 1%; width: clamp(190px, 22vw, 300px); transform: translateX(-50%); }
+    footer { position: relative; padding: 34px 20px 44px; background: #FCF3DB; color: var(--soft); font-size: 14px; text-align: center; }
+    footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @keyframes tap { 0%, 60%, 100% { transform: none; } 75% { transform: translate(-9px, -9px); } }
+    @media (max-width: 920px) {
+      .steps { grid-template-columns: 1fr; gap: 56px; margin-top: 44px; }
+      .step .path { display: flex; top: 128px; --w: 420px; }
+      .steps > .path { display: none; }
+      .step h3 { position: relative; z-index: 1; margin-top: 22px; }
+      .step p { position: relative; z-index: 1; }
+    }
+    @media (max-width: 760px) {
+      .hero { padding-top: 22px; }
+      .hero .lead { margin-top: 12px; font-size: 15px; }
+      .soon { margin-top: 16px; }
+      .scene { margin-top: 22px; }
+      .how, .screens { padding-top: 80px; }
+      .foxes { margin-top: 80px; padding: 70px 0 80px; }
+      .friends { --fox: 130px; gap: 12px; margin-top: 130px; }
+      .fox { padding: 4px 0; }
+      .fox-trait { font-size: 15px; line-height: 1.55; }
+      .forest { --n: 5; max-width: 360px; }
+      .card { gap: 12px; min-height: 170px; margin-top: 32px; padding: 4px 2px; }
+      .card img { width: 84px; }
+      .line:first-child { font-size: 20px; }
+      .line + .line { font-size: 15px; }
+      .shots { grid-template-columns: 1fr 1fr; gap: 28px 16px; margin-top: 36px; }
+      .phone { padding: 5px; border-radius: 26px; }
+      .phone img { border-radius: 21px; }
+      figcaption { margin-top: 12px; }
+      .parents { padding-top: 100px; }
+      .points { grid-template-columns: 1fr; gap: 28px; margin-top: 36px; }
+      .trust { margin-top: 48px; }
+      .night { margin-top: 80px; }
     }
-
-    body {
-      margin: 0;
-      background-color: var(--paper);
-      color: var(--ink);
-      font-family: var(--font-sans);
-      font-size: 14px;
-      line-height: 22px;
-      overflow-x: hidden;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    button {
-      font: inherit;
-      color: inherit;
-      background: none;
-      border: none;
-      padding: 0;
-      cursor: pointer;
-    }
-
-    :focus-visible {
-      outline: 2px solid var(--grape);
-      outline-offset: 3px;
-      border-radius: 4px;
-    }
-
-    img {
-      display: block;
-      max-width: 100%;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 1080px;
-      margin: 0 auto;
-    }
-
-    .container-parents {
-      width: 100%;
-      max-width: 940px;
-      margin: 0 auto;
-    }
-
-    .container-faq {
-      width: 100%;
-      max-width: 820px;
-      margin: 0 auto;
-    }
-
-    /* Header */
-    .site-header {
-      padding: 22px 0;
-    }
-
-    .header-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .wordmark img {
-      height: 30px;
-      width: auto;
-    }
-
-    .wordmark {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-    }
-
-    .lang-nav {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      font-size: 11.5px;
-      font-weight: 600;
-    }
-
-    .lang-btn {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      min-height: 24px;
-      padding: 4px 2px;
-      color: var(--ink);
-      transition: color 180ms ease;
-    }
-
-    .lang-btn[aria-current="true"] {
-      color: var(--ink-soft);
-    }
-
-    .lang-btn::after,
-    .footer-link::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 2px;
-      height: 1px;
-      background-color: var(--ink);
-      transform: scaleX(0);
-      transform-origin: left center;
-      transition: transform 180ms ease;
-    }
-
-    .lang-btn:hover::after,
-    .lang-btn:focus-visible::after,
-    .footer-link:hover::after,
-    .footer-link:focus-visible::after {
-      transform: scaleX(1);
-    }
-
-    .lang-sep {
-      color: var(--ink-soft);
-      user-select: none;
-    }
-
-    /* Hero */
-    .hero {
-      padding-top: 76px;
-      text-align: center;
-    }
-
-    .hero-title {
-      font-family: var(--font-serif);
-      font-size: 64px;
-      line-height: 70px;
-      font-weight: 700;
-      letter-spacing: -1.9px;
-      color: var(--ink);
-      max-width: 680px;
-      margin: 0 auto;
-    }
-
-    .hero-line-mask {
-      display: block;
-      overflow: hidden;
-      padding-bottom: 4px;
-    }
-
-    .hero-line {
-      display: block;
-    }
-
-    .hero-lead {
-      font-size: 16px;
-      line-height: 25px;
-      font-weight: 400;
-      color: var(--ink);
-      max-width: 590px;
-      margin: 26px auto 0;
-    }
-
-    .soon-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-top: 32px;
-      padding: 9px 18px;
-      min-height: 34px;
-      border: 1px solid var(--line-pill);
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-      line-height: 1;
-      color: var(--ink);
-      background-color: transparent;
-      user-select: none;
-    }
-
-    .hero-visual-wrap {
-      position: relative;
-      max-width: 920px;
-      margin: 48px auto 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .hero-scene-box {
-      position: relative;
-      width: 700px;
-      height: 780px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .hero-scene-img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      pointer-events: none;
-    }
-
-    .float-grape {
-      position: absolute;
-      object-fit: contain;
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .fg-1 { width: 34px; height: 34px; top: 96px; left: 48px; --dx: -24px; --dy: -10px; }
-    .fg-2 { width: 40px; height: 40px; top: 340px; left: 16px; --dx: -26px; --dy: 4px; }
-    .fg-3 { width: 30px; height: 30px; bottom: 88px; left: 72px; --dx: -22px; --dy: 14px; }
-    .fg-4 { width: 32px; height: 32px; top: 118px; right: 52px; --dx: 24px; --dy: -12px; }
-    .fg-5 { width: 38px; height: 38px; top: 368px; right: 18px; --dx: 26px; --dy: 6px; }
-    .fg-6 { width: 28px; height: 28px; bottom: 76px; right: 68px; --dx: 22px; --dy: 14px; }
-
-    .app-icon-link {
-      position: relative;
-      z-index: 3;
-      margin-top: -34px;
-      width: 94px;
-      height: 94px;
-      border-radius: 999px;
-      background-color: var(--surface);
-      box-shadow: var(--shadow-icon);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      transition: transform 220ms ease;
-    }
-
-    .app-icon-link:hover {
-      transform: translateY(-2px);
-    }
-
-    .app-icon-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 999px;
-    }
-
-    /* Story steps */
-    .story-section {
-      padding-top: 84px;
-    }
-
-    .story-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 56px;
-      text-align: left;
-    }
-
-    .story-step {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .step-top {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .step-badge {
-      width: 26px;
-      height: 26px;
-      border-radius: 999px;
-      background-color: var(--vine-deep);
-      color: var(--surface);
-      font-family: var(--font-serif);
-      font-size: 14px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .step-icon {
-      width: 20px;
-      height: 20px;
-      color: var(--grape);
-      flex-shrink: 0;
-    }
-
-    .step-title-row {
-      margin-top: 14px;
-      display: inline-flex;
-      align-items: baseline;
-      flex-wrap: wrap;
-    }
-
-    .step-title {
-      font-family: var(--font-serif);
-      font-size: 22px;
-      line-height: 29px;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-      color: var(--ink);
-      margin: 0;
-    }
-
-    .leaf-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background-color: var(--vine);
-      margin-left: 8px;
-      flex-shrink: 0;
-    }
-
-    .gold-sparkle {
-      display: inline-flex;
-      align-items: center;
-      margin-left: 18px;
-      color: var(--gold);
-      transform-origin: center;
-    }
-
-    .step-text {
-      margin: 8px 0 0;
-      font-size: 14px;
-      line-height: 22px;
-      color: var(--ink);
-    }
-
-    /* Fox friends */
-    .foxes-section {
-      padding-top: 118px;
-      padding-bottom: 96px;
-      text-align: center;
-    }
-
-    .section-title {
-      font-family: var(--font-serif);
-      font-size: 44px;
-      line-height: 51px;
-      font-weight: 700;
-      letter-spacing: -1.1px;
-      color: var(--ink);
-      margin: 0;
-    }
-
-    .section-lead {
-      font-size: 15px;
-      line-height: 23px;
-      font-weight: 400;
-      color: var(--ink);
-      max-width: 540px;
-      margin: 18px auto 0;
-    }
-
-    .fox-grid {
-      margin-top: 44px;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 36px;
-    }
-
-    .fox-card {
-      background-color: var(--surface);
-      border: 1px solid var(--line-pill);
-      border-radius: 16px;
-      box-shadow: var(--shadow-card);
-      padding: 34px 30px 28px;
-      min-height: 390px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
-
-    .fox-portrait {
-      width: 176px;
-      height: 216px;
-      object-fit: contain;
-    }
-
-    .fox-name {
-      margin: 12px 0 0;
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.15px;
-      color: var(--ink);
-    }
-
-    .fox-trait {
-      margin: 4px 0 0;
-      font-size: 13.5px;
-      line-height: 21px;
-      color: var(--ink-soft);
-    }
-
-    .fox-bubbles {
-      margin-top: 24px;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .fox-bubble {
-      position: relative;
-      background-color: var(--surface);
-      border: 1px solid var(--line-pill);
-      border-radius: 12px;
-      padding: 12px 20px;
-      font-family: var(--font-serif);
-      font-size: 20px;
-      line-height: 26px;
-      font-weight: 700;
-      letter-spacing: -0.2px;
-      color: var(--ink);
-      max-width: 100%;
-      transform-origin: bottom left;
-      transition: border-color 160ms ease, transform 160ms ease;
-    }
-
-    .fox-bubble::before {
-      content: "";
-      position: absolute;
-      left: 16px;
-      bottom: -6px;
-      width: 10px;
-      height: 10px;
-      background-color: var(--surface);
-      border-left: 1px solid var(--line-pill);
-      border-bottom: 1px solid var(--line-pill);
-      transform: rotate(-45deg);
-      transition: border-color 160ms ease;
-    }
-
-    .fox-bubble:hover,
-    .fox-bubble:focus-visible,
-    .fox-bubble.is-warm {
-      border-color: var(--gold);
-    }
-
-    .fox-bubble:hover::before,
-    .fox-bubble:focus-visible::before,
-    .fox-bubble.is-warm::before {
-      border-color: var(--gold);
-    }
-
-    .fox-note {
-      margin: 24px 0 0;
-      font-size: 13px;
-      line-height: 19px;
-      color: var(--ink-soft);
-    }
-
-    /* App screens */
-    .screens-section {
-      padding-top: 0;
-      padding-bottom: 96px;
-    }
-
-    .screens-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-    }
-
-    .screens-hint {
-      font-size: 13.5px;
-      color: var(--ink-soft);
-      white-space: nowrap;
-    }
-
-    .screens-rail-wrap {
-      margin-top: 36px;
-      padding-left: max(24px, calc((100vw - 1080px) / 2));
-      padding-right: 24px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-padding-left: max(24px, calc((100vw - 1080px) / 2));
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      cursor: grab;
-    }
-
-    .screens-rail-wrap:active {
-      cursor: grabbing;
-    }
-
-    .screens-rail-wrap::-webkit-scrollbar {
-      display: none;
-    }
-
-    .screens-rail {
-      display: flex;
-      gap: 24px;
-      width: max-content;
-      padding-bottom: 16px;
-    }
-
-    .screen-item {
-      width: 288px;
-      flex-shrink: 0;
-      scroll-snap-align: start;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .phone-frame {
-      width: 288px;
-      aspect-ratio: 600 / 1304;
-      border-radius: 36px;
-      overflow: hidden;
-      box-shadow: var(--shadow-phone);
-      border: 1px solid var(--line-rule);
-      background-color: var(--paper);
-    }
-
-    .screen-shot {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-
-    .screen-caption {
-      margin: 22px 0 0;
-      font-size: 13px;
-      line-height: 19px;
-      color: var(--ink-soft);
-      text-align: center;
-    }
-
-    /* Parents */
-    .parents-section {
-      padding-top: 56px;
-      padding-bottom: 0;
-      text-align: center;
-    }
-
-    .parents-grid {
-      margin-top: 36px;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
-      text-align: left;
-    }
-
-    .parent-card {
-      background-color: var(--layer);
-      border-radius: 20px;
-      padding: 28px 30px;
-      min-height: 158px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .parent-icon {
-      width: 26px;
-      height: 26px;
-      color: var(--grape);
-    }
-
-    .parent-title {
-      margin: 14px 0 0;
-      font-family: var(--font-serif);
-      font-size: 22px;
-      line-height: 29px;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-      color: var(--ink);
-    }
-
-    .parent-text {
-      margin: 8px 0 0;
-      font-size: 14px;
-      line-height: 22px;
-      color: var(--ink);
-    }
-
-    /* Trust band */
-    .trust-band-wrap {
-      margin-top: 28px;
-      padding-bottom: 108px;
-    }
-
-    .trust-band {
-      position: relative;
-      background-color: var(--layer);
-      padding: 26px 24px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 12px 28px;
-    }
-
-    .trust-band::before,
-    .trust-band::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 1px;
-      border-top: 1px dotted var(--line-rule);
-      transform-origin: left center;
-    }
-
-    .trust-band::before { top: 0; }
-    .trust-band::after { bottom: 0; }
-
-    .trust-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13.5px;
-      font-weight: 600;
-      letter-spacing: -0.1px;
-      color: var(--ink);
-    }
-
-    .trust-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 999px;
-      background-color: var(--grape);
-      flex-shrink: 0;
-    }
-
-    /* FAQ */
-    .faq-section {
-      padding-bottom: 108px;
-      text-align: center;
-    }
-
-    .faq-list {
-      margin-top: 38px;
-      text-align: left;
-      border-bottom: 1px solid var(--line-rule);
-    }
-
-    .faq-item {
-      border-top: 1px solid var(--line-rule);
-    }
-
-    .faq-summary {
-      list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 22px 0;
-      min-height: 64px;
-      font-size: 14.5px;
-      font-weight: 600;
-      letter-spacing: -0.15px;
-      color: var(--ink);
-      cursor: pointer;
-    }
-
-    .faq-summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .faq-plus {
-      position: relative;
-      width: 20px;
-      height: 20px;
-      flex-shrink: 0;
-      color: var(--line-rule);
-      transition: transform 200ms ease;
-    }
-
-    .faq-plus::before,
-    .faq-plus::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      background-color: currentColor;
-      border-radius: 1px;
-      transition: transform 200ms ease, opacity 200ms ease;
-    }
-
-    .faq-plus::before {
-      width: 14px;
-      height: 1.5px;
-      transform: translate(-50%, -50%);
-    }
-
-    .faq-plus::after {
-      width: 1.5px;
-      height: 14px;
-      transform: translate(-50%, -50%);
-    }
-
-    .faq-item[open] .faq-plus::after {
-      transform: translate(-50%, -50%) rotate(90deg);
-      opacity: 0;
-    }
-
-    .faq-answer {
-      margin: 0;
-      padding: 0 36px 22px 0;
-      font-size: 13.5px;
-      line-height: 21px;
-      color: var(--ink);
-    }
-
-    /* Footer */
-    .site-footer {
-      padding-bottom: 34px;
-      font-size: 11.5px;
-      color: var(--ink-soft);
-    }
-
-    .footer-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .footer-links {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-    }
-
-    .footer-link {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      min-height: 32px;
-      color: var(--ink);
-    }
-
-    /* Motion */
-    .js-motion .anim-nav {
-      opacity: 0;
-    }
-    .js-motion .anim-nav.is-in {
-      opacity: 1;
-      transition: opacity 400ms ease;
-    }
-
-    .js-motion .hero-line {
-      transform: translateY(105%);
-    }
-    .js-motion .hero-line.is-in {
-      transform: translateY(0);
-      transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .js-motion .anim-hero-fade {
-      opacity: 0;
-    }
-    .js-motion .anim-hero-fade.is-in {
-      opacity: 1;
-      transition: opacity 500ms ease;
-    }
-
-    .js-motion .hero-scene-box {
-      opacity: 0;
-      transform: scale(1.03);
-    }
-    .js-motion .hero-scene-box.is-in {
-      opacity: 1;
-      transform: scale(1);
-      transition: opacity 900ms ease, transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .js-motion .float-grape {
-      opacity: 0;
-      transform: translate(var(--dx), var(--dy));
-    }
-    .js-motion .float-grape.is-in {
-      opacity: 1;
-      transform: translate(0, 0);
-      transition: opacity 800ms ease, transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .js-motion .app-icon-link {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-    .js-motion .app-icon-link.is-in {
-      opacity: 1;
-      transform: translateY(0);
-      transition: opacity 500ms ease, transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .js-motion .story-step {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-    .js-motion .story-step.is-in {
-      opacity: 1;
-      transform: translateY(0);
-      transition: opacity 600ms ease, transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .js-motion .gold-sparkle {
-      opacity: 0;
-      transform: scale(0);
-    }
-    .js-motion .gold-sparkle.is-in {
-      opacity: 1;
-      transform: scale(1);
-      transition: opacity 400ms ease, transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .js-motion .fox-card {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-    .js-motion .fox-card.is-in {
-      opacity: 1;
-      transform: translateY(0);
-      transition: opacity 700ms ease, transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .js-motion .fox-bubble {
-      opacity: 0;
-      transform: scale(0.96);
-    }
-    .js-motion .fox-bubble.is-in {
-      opacity: 1;
-      transform: scale(1);
-      transition: opacity 300ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease;
-    }
-
-    .js-motion .screen-item {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    .js-motion .screen-item.is-in {
-      opacity: 1;
-      transform: translateY(0);
-      transition: opacity 700ms ease, transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .js-motion .trust-band::before,
-    .js-motion .trust-band::after {
-      transform: scaleX(0);
-    }
-    .js-motion .trust-band.is-in::before,
-    .js-motion .trust-band.is-in::after {
-      transform: scaleX(1);
-      transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .js-motion .trust-item {
-      opacity: 0;
-    }
-    .js-motion .trust-band.is-in .trust-item {
-      opacity: 1;
-      transition: opacity 400ms ease 350ms;
-    }
-
     @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after {
-        transition-duration: 0.01ms !important;
-        animation-duration: 0.01ms !important;
-      }
-      .js-motion .anim-nav,
-      .js-motion .hero-line,
-      .js-motion .anim-hero-fade,
-      .js-motion .hero-scene-box,
-      .js-motion .float-grape,
-      .js-motion .app-icon-link,
-      .js-motion .story-step,
-      .js-motion .gold-sparkle,
-      .js-motion .fox-card,
-      .js-motion .fox-bubble,
-      .js-motion .screen-item,
-      .js-motion .trust-item {
-        opacity: 1 !important;
-        transform: none !important;
-      }
-      .js-motion .trust-band::before,
-      .js-motion .trust-band::after {
-        transform: scaleX(1) !important;
-      }
-    }
-
-    /* Responsive */
-    @media (max-width: 1040px) {
-      .container,
-      .container-parents,
-      .container-faq {
-        padding-left: 24px;
-        padding-right: 24px;
-      }
-
-      .hero-title {
-        font-size: 48px;
-        line-height: 54px;
-        letter-spacing: -1.4px;
-      }
-
-      .section-title {
-        font-size: 34px;
-        line-height: 40px;
-        letter-spacing: -0.8px;
-      }
-
-      .hero-scene-box {
-        width: 560px;
-        height: 620px;
-      }
-
-      .fg-1 { left: 24px; }
-      .fg-2 { left: 8px; }
-      .fg-3 { left: 32px; }
-      .fg-4 { right: 24px; }
-      .fg-5 { right: 8px; }
-      .fg-6 { right: 32px; }
-
-      .story-grid {
-        gap: 28px;
-      }
-
-      .fox-card {
-        padding: 26px 20px;
-      }
-
-      .parent-card {
-        padding: 24px;
-      }
-
-      .trust-band {
-        gap: 8px 18px;
-      }
-
-      .screens-rail-wrap {
-        padding-left: 24px;
-        scroll-padding-left: 24px;
-      }
-    }
-
-    @media (max-width: 720px) {
-      .hero {
-        padding-top: 48px;
-      }
-
-      .hero-title {
-        font-size: 36px;
-        line-height: 42px;
-        letter-spacing: -1px;
-      }
-
-      /* Japanese has no spaces to wrap at: keep each title line whole on narrow phones */
-      :lang(ja) .hero-title {
-        font-size: min(29px, 8vw);
-        line-height: 1.35;
-        letter-spacing: -0.5px;
-      }
-
-      .section-title {
-        font-size: 28px;
-        line-height: 33px;
-        letter-spacing: -0.6px;
-      }
-
-      .hero-lead {
-        font-size: 14.5px;
-        line-height: 23px;
-      }
-
-      .hero-scene-box {
-        width: 100%;
-        height: 480px;
-      }
-
-      .float-grape {
-        width: 22px !important;
-        height: 22px !important;
-      }
-
-      .app-icon-link {
-        width: 74px;
-        height: 74px;
-        margin-top: -28px;
-      }
-
-      .story-grid,
-      .fox-grid,
-      .parents-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .screens-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 8px;
-      }
-
-      .screen-item {
-        width: 248px;
-      }
-
-      .phone-frame {
-        width: 248px;
-        border-radius: 30px;
-      }
-
-      .footer-inner {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-      }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
-  <script>
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.documentElement.classList.add('js-motion');
-    }
-  </script>
 </head>
 <body>
-  <header class="site-header anim-nav">
-    <div class="container header-inner">
+  <header>
+    <div class="col">
       <a href="#top" class="wordmark" id="top"><img src="img/wordmark.svg" width="110" height="30" alt="muscat"></a>
-      <nav class="lang-nav" aria-label="Language">
-        <button type="button" class="lang-btn" data-lang="ko" aria-current="true">한국어</button>
-        <span class="lang-sep" aria-hidden="true">·</span>
-        <button type="button" class="lang-btn" data-lang="en" aria-current="false">English</button>
-        <span class="lang-sep" aria-hidden="true">·</span>
-        <button type="button" class="lang-btn" data-lang="ja" aria-current="false">日本語</button>
+      <nav class="langs" aria-label="Language">
+        <button type="button" data-lang="ko" lang="ko" aria-current="true">한국어</button>
+        <button type="button" data-lang="en" lang="en" aria-current="false">English</button>
+        <button type="button" data-lang="ja" lang="ja" aria-current="false">日本語</button>
       </nav>
     </div>
   </header>
 
+  <div class="vine" id="vine" aria-hidden="true">
+    <div>
+        <img class="twig" src="img/vine.webp" width="1560" height="136" alt="">
+        <span class="slot on" style="--i:0"><img class="empty" src="img/grape-empty.webp" alt=""><img class="full" src="img/grape-muscat.webp" alt=""></span>
+        <span class="slot" style="--i:1"><img class="empty" src="img/grape-empty.webp" alt=""><img class="full" src="img/grape-kyoho.webp" alt=""></span>
+        <span class="slot" style="--i:2"><img class="empty" src="img/grape-empty.webp" alt=""><img class="full" src="img/grape-champagne.webp" alt=""></span>
+        <span class="slot" style="--i:3"><img class="empty" src="img/grape-empty.webp" alt=""><img class="full" src="img/grape-red-globe.webp" alt=""></span>
+        <span class="slot" style="--i:4"><img class="empty" src="img/grape-empty.webp" alt=""><img class="full" src="img/grape-concord.webp" alt=""></span>
+        <span class="slot" style="--i:5"><img class="empty" src="img/grape-empty.webp" alt=""><img class="full" src="img/grape-muscat.webp" alt=""></span>
+        <span class="slot" style="--i:6"><img class="empty" src="img/grape-empty.webp" alt=""><img class="full" src="img/grape-kyoho.webp" alt=""><span class="mark"><img class="gift" src="img/box.webp" alt=""><img class="gift" src="img/box-open.webp" alt=""></span></span>
+        <span class="slot" style="--i:7"><img class="empty" src="img/grape-empty.webp" alt=""><img class="full" src="img/grape-champagne.webp" alt=""></span>
+        <span class="slot" style="--i:8"><img class="empty" src="img/grape-empty.webp" alt=""><img class="full" src="img/grape-red-globe.webp" alt=""></span>
+        <span class="slot" style="--i:9"><img class="empty" src="img/grape-empty.webp" alt=""><img class="full" src="img/grape-concord.webp" alt=""></span>
+        <span class="slot" style="--i:10"><img class="empty" src="img/grape-empty.webp" alt=""><img class="full" src="img/grape-muscat.webp" alt=""></span>
+        <span class="slot" style="--i:11"><img class="empty" src="img/grape-empty.webp" alt=""><img class="full" src="img/grape-kyoho.webp" alt=""></span>
+        <span class="slot" style="--i:12"><img class="empty" src="img/grape-empty.webp" alt=""><img class="full" src="img/grape-champagne.webp" alt=""></span>
+        <span class="slot" style="--i:13"><img class="empty" src="img/grape-empty.webp" alt=""><img class="full" src="img/grape-red-globe.webp" alt=""><span class="mark who"><i></i></span></span>
+    </div>
+  </div>
+
   <main>
-    <!-- Hero -->
-    <section class="hero">
-      <div class="container">
-        <h1 class="hero-title">
-          <span class="hero-line-mask"><span class="hero-line" data-i18n="hero.title1">약속을 지키면</span></span>
-          <span class="hero-line-mask"><span class="hero-line" data-i18n="hero.title2">포도가 한 알 열려요</span></span>
-        </h1>
-        <p class="hero-lead anim-hero-fade" data-i18n="hero.lead">약속을 지킨 날, 아이가 직접 포도알을 붙여요. 포도밭에 찾아온 여우와 포도를 나눠 먹고, 송이가 차면 숲 친구들의 선물이 와요.</p>
-        <div class="soon-pill anim-hero-fade" data-i18n="hero.soon">곧 App Store에서 만나요</div>
+    <section class="hero" data-part="morning">
+      <div class="hills" aria-hidden="true"><i style="background-image:url(img/hills-morning.webp)"></i><i style="background-image:url(img/hills-morning.webp)"></i><i style="background-image:url(img/hills-morning.webp)"></i><i style="background-image:url(img/hills-morning.webp)"></i><i style="background-image:url(img/hills-morning.webp)"></i></div>
+      <div class="col">
+        <h1><span data-i18n="hero.title1">약속을 지키면</span> <span data-i18n="hero.title2">포도가 한 알 열려요</span></h1>
+        <p class="lead" data-i18n="hero.lead">약속을 지킨 날, 아이가 직접 포도알을 붙여요. 포도밭에 몰래 들어온 여우가 포도 한 알씩에 조금씩 다가오고, 송이가 차면 둘이 숲속 카페를 열어요.</p>
+        <p class="soon" data-i18n="hero.soon">곧 App Store에서 만나요</p>
+        <div class="scene"><img src="img/scene.webp" width="1179" height="2556" data-i18n-alt="hero.alt" alt="포도 덩굴 아래에서 포도를 따는 아이와 그 아이를 올려다보는 여우"></div>
+      </div>
+    </section>
 
-        <div class="hero-visual-wrap">
-          <img class="float-grape fg-1" src="img/grape-kyoho.webp" width="34" height="34" alt="">
-          <img class="float-grape fg-2" src="img/grape-muscat.webp" width="40" height="40" alt="">
-          <img class="float-grape fg-3" src="img/grape-red-globe.webp" width="30" height="30" alt="">
-          <img class="float-grape fg-4" src="img/grape-concord.webp" width="32" height="32" alt="">
-          <img class="float-grape fg-5" src="img/grape-champagne.webp" width="38" height="38" alt="">
-          <img class="float-grape fg-6" src="img/grape-kyoho.webp" width="28" height="28" alt="">
-
-          <div class="hero-scene-box">
-            <img
-              class="hero-scene-img"
-              src="img/hero.webp" width="900" height="1493" data-i18n-alt="hero.alt" alt="포도 덩굴 아래에서 포도를 따는 아이와 그 아이를 올려다보는 여우"
-            >
+    <section class="how" id="story" data-part="morning" aria-labelledby="story-heading">
+      <h2 class="col" id="story-heading" data-i18n="story.title">그림책 한 장처럼, 하루 한 알</h2>
+<div class="col steps">
+        <div class="path" aria-hidden="true"><i style="background-image:url(img/path-morning.webp)"></i><i style="background-image:url(img/path-morning.webp)"></i><i style="background-image:url(img/path-morning.webp)"></i><i style="background-image:url(img/path-morning.webp)"></i><i style="background-image:url(img/path-morning.webp)"></i></div>
+        <article class="step">
+          <div class="path" aria-hidden="true"><i style="background-image:url(img/path-morning.webp)"></i><i style="background-image:url(img/path-morning.webp)"></i><i style="background-image:url(img/path-morning.webp)"></i><i style="background-image:url(img/path-morning.webp)"></i><i style="background-image:url(img/path-morning.webp)"></i></div>
+          <div class="stage">
+            <div class="sign"><img src="img/sign.webp" alt=""><img src="img/teeth.webp" alt=""></div>
+            <img src="img/read.webp" alt="" style="right:0;bottom:2px;width:92px">
           </div>
-
-          <a href="#story" class="app-icon-link" aria-label="Muscat app icon">
-            <img
-              class="app-icon-img"
-              src="img/icon.jpg" width="384" height="384" alt=""
-            >
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Story steps -->
-    <section class="story-section" id="story" aria-labelledby="story-heading">
-      <div class="container">
-        <h2 id="story-heading" class="visually-hidden" data-i18n="story.title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;">그림책 한 장처럼, 하루 한 알</h2>
-        <div class="story-grid">
-          <article class="story-step">
-            <div class="step-top">
-              <span class="step-badge" aria-hidden="true">1</span>
-              <svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3v3"></path>
-                <path d="M12 6c2-2 5-2 5 0"></path>
-                <circle cx="9.5" cy="10.5" r="2.5"></circle>
-                <circle cx="14.5" cy="10.5" r="2.5"></circle>
-                <circle cx="12" cy="15" r="2.5"></circle>
-                <circle cx="12" cy="19.5" r="2"></circle>
-              </svg>
-            </div>
-            <div class="step-title-row">
-              <h3 class="step-title" data-i18n="story.1.title">약속 하나</h3>
-              <span class="leaf-dot" aria-hidden="true"></span>
-            </div>
-            <p class="step-text" data-i18n="story.1.body">양치하기, 책 읽기처럼 보호자와 아이가 함께 정해요. 처음엔 하나로 시작해요.</p>
-          </article>
-
-          <article class="story-step">
-            <div class="step-top">
-              <span class="step-badge" aria-hidden="true">2</span>
-              <svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 11V5a1.5 1.5 0 0 1 3 0v5"></path>
-                <path d="M15 10.5a1.5 1.5 0 0 1 3 0v2.5"></path>
-                <path d="M18 12a1.5 1.5 0 0 1 3 0v3a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L5.5 14a1.5 1.5 0 0 1 2.4-1.8L10 14"></path>
-              </svg>
-            </div>
-            <div class="step-title-row">
-              <h3 class="step-title" data-i18n="story.2.title">포도알 톡</h3>
-              <span class="leaf-dot" aria-hidden="true"></span>
-            </div>
-            <p class="step-text" data-i18n="story.2.body">약속을 지킨 날, 아이가 손가락으로 포도알을 붙여요. 하루에 한 알씩.</p>
-          </article>
-
-          <article class="story-step">
-            <div class="step-top">
-              <span class="step-badge" aria-hidden="true">3</span>
-              <svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="4" y="9" width="16" height="11" rx="2"></rect>
-                <line x1="4" y1="13" x2="20" y2="13"></line>
-                <line x1="12" y1="9" x2="12" y2="20"></line>
-                <path d="M12 9H8.5a2 2 0 1 1 0-4C10.5 5 12 9 12 9Z"></path>
-                <path d="M12 9h3.5a2 2 0 1 0 0-4C13.5 5 12 9 12 9Z"></path>
-              </svg>
-            </div>
-            <div class="step-title-row">
-              <h3 class="step-title" data-i18n="story.3.title">열네 알, 한 송이</h3>
-              <span class="leaf-dot" aria-hidden="true"></span>
-              <span class="gold-sparkle" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M10 2L11.8 8.2L18 10L11.8 11.8L10 18L8.2 11.8L2 10L8.2 8.2L10 2Z"></path>
-                  <path d="M19 13L19.9 16.1L23 17L19.9 17.9L19 21L18.1 17.9L15 17L18.1 16.1L19 13Z"></path>
-                </svg>
-              </span>
-            </div>
-            <p class="step-text" data-i18n="story.3.body">송이가 차는 동안 선물 상자가 열리고, 다 익은 송이는 포도 창고에 걸려요.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Fox friends -->
-    <section class="foxes-section" aria-labelledby="foxes-heading">
-      <div class="container">
-        <h2 id="foxes-heading" class="section-title" data-i18n="foxes.title">포도밭에 찾아온 여우 친구</h2>
-        <p class="section-lead" data-i18n="foxes.lead">달콤한 냄새가 궁금해서 살짝 들어온 여우가 아이의 단짝이 돼요. 둘 중 한 친구를 골라요.</p>
-
-        <div class="fox-grid">
-          <article class="fox-card">
-            <img
-              class="fox-portrait"
-              src="img/momo.webp" width="340" height="400" loading="lazy" alt=""
-            >
-            <h3 class="fox-name" data-i18n="foxes.momo.name">모모</h3>
-            <p class="fox-trait" data-i18n="foxes.momo.trait">다정하고 조용해요. 네 기분을 먼저 물어봐요.</p>
-            <div class="fox-bubbles">
-              <button type="button" class="fox-bubble" data-i18n="foxes.momo.line1">"와… 반짝여"</button>
-              <button type="button" class="fox-bubble" data-i18n="foxes.momo.line2">"오늘 기분은 어때?"</button>
-              <button type="button" class="fox-bubble" data-i18n="foxes.momo.line3">"쉿… 나비가 앉았어"</button>
-            </div>
-          </article>
-
-          <article class="fox-card">
-            <img
-              class="fox-portrait"
-              src="img/leo.webp" width="340" height="400" loading="lazy" alt=""
-            >
-            <h3 class="fox-name" data-i18n="foxes.leo.name">레오</h3>
-            <p class="fox-trait" data-i18n="foxes.leo.trait">씩씩하고 용감해요. 같이 도전하는 걸 좋아해요.</p>
-            <div class="fox-bubbles">
-              <button type="button" class="fox-bubble" data-i18n="foxes.leo.line1">"포도 열렸다! 봤어? 봤어?"</button>
-              <button type="button" class="fox-bubble" data-i18n="foxes.leo.line2">"하이파이브!"</button>
-              <button type="button" class="fox-bubble" data-i18n="foxes.leo.line3">"달리기 시합 할래?"</button>
-            </div>
-          </article>
-        </div>
-
-        <p class="fox-note" data-i18n="foxes.note">누를 때마다 다른 말을 해요.</p>
-      </div>
-    </section>
-
-    <!-- App screens -->
-    <section class="screens-section" aria-labelledby="screens-heading">
-      <div class="container">
-        <div class="screens-header">
-          <h2 id="screens-heading" class="section-title" data-i18n="screens.title">아이 손에 맞춘 화면</h2>
-          <span class="screens-hint" data-i18n="screens.hint">왼쪽으로 넘겨 보세요</span>
-        </div>
-      </div>
-
-      <div class="screens-rail-wrap" id="screens-rail">
-        <div class="screens-rail">
-          <!-- Phone 1 -->
-          <figure class="screen-item" style="margin:0;">
-            <div class="phone-frame"><img class="screen-shot" data-shot="1" src="img/ko-1.jpg" width="600" height="1304" loading="lazy" alt=""></div>
-            <figcaption class="screen-caption" data-i18n="screens.caption1">포도밭에 찾아온 여우</figcaption>
-          </figure>
-
-          <!-- Phone 2 -->
-          <figure class="screen-item" style="margin:0;">
-            <div class="phone-frame"><img class="screen-shot" data-shot="2" src="img/ko-2.jpg" width="600" height="1304" loading="lazy" alt=""></div>
-            <figcaption class="screen-caption" data-i18n="screens.caption2">여우가 말을 거는 포도밭</figcaption>
-          </figure>
-
-          <!-- Phone 3 -->
-          <figure class="screen-item" style="margin:0;">
-            <div class="phone-frame"><img class="screen-shot" data-shot="3" src="img/ko-3.jpg" width="600" height="1304" loading="lazy" alt=""></div>
-            <figcaption class="screen-caption" data-i18n="screens.caption3">숲 친구가 보낸 선물 상자</figcaption>
-          </figure>
-
-          <!-- Phone 4 -->
-          <figure class="screen-item" style="margin:0;">
-            <div class="phone-frame"><img class="screen-shot" data-shot="4" src="img/ko-4.jpg" width="600" height="1304" loading="lazy" alt=""></div>
-            <figcaption class="screen-caption" data-i18n="screens.caption4">수확한 송이가 걸린 포도 창고</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- Parents -->
-    <section class="parents-section" aria-labelledby="parents-heading">
-      <div class="container-parents">
-        <h2 id="parents-heading" class="section-title" data-i18n="parents.title">보호자를 위해</h2>
-        <div class="parents-grid">
-          <article class="parent-card">
-            <svg class="parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 21V11"></path>
-              <path d="M12 11C12 7 8.5 5 5 5c0 3.5 2 6 7 6Z"></path>
-              <path d="M12 13c0-4 3.5-6 7-6 0 3.5-2 6-7 6Z"></path>
-            </svg>
-            <h3 class="parent-title" data-i18n="parents.1.title">하나부터 천천히</h3>
-            <p class="parent-text" data-i18n="parents.1.body">약속은 하나로 시작하고, 잘 지키면 가지를 하나씩 늘려요(최대 5개).</p>
-          </article>
-
-          <article class="parent-card">
-            <svg class="parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z"></path>
-            </svg>
-            <h3 class="parent-title" data-i18n="parents.2.title">보호자만 여는 문</h3>
-            <p class="parent-text" data-i18n="parents.2.body">보호자 화면은 2초 동안 길게 눌러야 열려요. 실수로 붙인 포도알도 여기서 뗄 수 있어요.</p>
-          </article>
-
-          <article class="parent-card">
-            <svg class="parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="9" cy="8" r="3"></circle>
-              <path d="M3 19a6 6 0 0 1 12 0"></path>
-              <circle cx="16.5" cy="9.5" r="2.5"></circle>
-              <path d="M15 19a5 5 0 0 1 6-3"></path>
-            </svg>
-            <h3 class="parent-title" data-i18n="parents.3.title">형제자매도 함께</h3>
-            <p class="parent-text" data-i18n="parents.3.body">아이마다 자기 포도나무가 있어요. 매일 알림도 정할 수 있어요.</p>
-          </article>
-
-          <article class="parent-card">
-            <svg class="parent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="6" y="3" width="12" height="18" rx="2"></rect>
-              <path d="M9.5 10.5A2.5 2.5 0 0 1 14 9"></path>
-              <polyline points="14 7 14 9 12 9"></polyline>
-              <path d="M14.5 13.5A2.5 2.5 0 0 1 10 15"></path>
-              <polyline points="10 17 10 15 12 15"></polyline>
-            </svg>
-            <h3 class="parent-title" data-i18n="parents.4.title">폰을 바꿔도 그대로</h3>
-            <p class="parent-text" data-i18n="parents.4.body">백업 파일로 기록을 옮겨요.</p>
-          </article>
-        </div>
-
-        <!-- Trust band -->
-        <div class="trust-band-wrap">
-          <div class="trust-band" role="list">
-            <span class="trust-item" role="listitem"><span class="trust-dot" aria-hidden="true"></span><span data-i18n="trust.1">회원 가입 없음</span></span>
-            <span class="trust-item" role="listitem"><span class="trust-dot" aria-hidden="true"></span><span data-i18n="trust.2">광고 없음</span></span>
-            <span class="trust-item" role="listitem"><span class="trust-dot" aria-hidden="true"></span><span data-i18n="trust.3">추적 없음</span></span>
-            <span class="trust-item" role="listitem"><span class="trust-dot" aria-hidden="true"></span><span data-i18n="trust.4">인터넷 연결 없음</span></span>
+          <h3 data-i18n="story.1.title">약속 하나</h3>
+          <p data-i18n="story.1.body">양치하기, 책 읽기처럼 보호자와 아이가 함께 정해요. 처음엔 하나로 시작해요.</p>
+        </article>
+        <article class="step">
+          <div class="path" aria-hidden="true"><i style="background-image:url(img/path-morning.webp)"></i><i style="background-image:url(img/path-morning.webp)"></i><i style="background-image:url(img/path-morning.webp)"></i><i style="background-image:url(img/path-morning.webp)"></i><i style="background-image:url(img/path-morning.webp)"></i></div>
+          <div class="stage">
+            <img src="img/grape-kyoho.webp" alt="" style="left:50px;top:10px;width:136px">
+            <svg class="finger" viewBox="0 0 100 130" aria-hidden="true"><g transform="rotate(-24 50 65)" fill="#FBDCC2" stroke="#9A6C37" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M40 66V17a9 9 0 0 1 18 0v34c2-7 14-7 16 1 3-6 14-4 14 5 4-3 11 0 11 8v22c0 17-11 28-28 29H60c-11 0-18-5-23-13L19 78c-4-8 5-15 12-8z"/><path d="M74 52v12M88 57v10M45 14c1-3 7-3 8 0" fill="none"/></g></svg>
           </div>
-        </div>
+          <h3 data-i18n="story.2.title">포도알 톡</h3>
+          <p data-i18n="story.2.body">약속을 지킨 날, 아이가 손가락으로 포도알을 붙여요. 하루에 한 알씩.</p>
+        </article>
+        <article class="step">
+          <div class="path" aria-hidden="true"><i style="background-image:url(img/path-morning.webp)"></i><i style="background-image:url(img/path-morning.webp)"></i><i style="background-image:url(img/path-morning.webp)"></i><i style="background-image:url(img/path-morning.webp)"></i><i style="background-image:url(img/path-morning.webp)"></i></div>
+          <div class="stage">
+            <div class="sign"><img src="img/sign.webp" alt=""><img src="img/bunch.webp" alt=""></div>
+            <img src="img/box-open.webp" alt="" style="right:-6px;bottom:-4px;width:116px">
+          </div>
+          <h3 data-i18n="story.3.title">열네 알, 한 송이</h3>
+          <p data-i18n="story.3.body">일곱 번째 알에 선물 상자가 와요. 열네 알이 차면 여우와 같이 포도 주스를 만들고, 숲에서 새 친구가 카페 손님으로 찾아와요.</p>
+        </article>
       </div>
     </section>
 
-    <!-- FAQ -->
-    <section class="faq-section" aria-labelledby="faq-heading">
-      <div class="container-faq">
-        <h2 id="faq-heading" class="section-title" data-i18n="faq.title">자주 묻는 질문</h2>
-        <div class="faq-list">
-          <details class="faq-item">
-            <summary class="faq-summary">
-              <span data-i18n="faq.1.q">몇 살 아이에게 맞나요?</span>
-              <span class="faq-plus" aria-hidden="true"></span>
-            </summary>
-            <p class="faq-answer" data-i18n="faq.1.a">글을 몰라도 누르기만 하면 되도록 만들었어요. 네 살쯤부터 초등 저학년까지 잘 맞아요.</p>
-          </details>
-
-          <details class="faq-item">
-            <summary class="faq-summary">
-              <span data-i18n="faq.2.q">인터넷이 필요한가요?</span>
-              <span class="faq-plus" aria-hidden="true"></span>
-            </summary>
-            <p class="faq-answer" data-i18n="faq.2.a">아니요. 모든 기록은 그 iPhone 안에만 저장되고, 앱은 인터넷에 연결하지 않아요.</p>
-          </details>
-
-          <details class="faq-item">
-            <summary class="faq-summary">
-              <span data-i18n="faq.3.q">광고가 있나요?</span>
-              <span class="faq-plus" aria-hidden="true"></span>
-            </summary>
-            <p class="faq-answer" data-i18n="faq.3.a">없어요. 아이가 보는 화면에도, 보호자 화면에도 광고는 없어요.</p>
-          </details>
-
-          <details class="faq-item">
-            <summary class="faq-summary">
-              <span data-i18n="faq.4.q">폰을 바꾸면 기록은요?</span>
-              <span class="faq-plus" aria-hidden="true"></span>
-            </summary>
-            <p class="faq-answer" data-i18n="faq.4.a">보호자 화면에서 백업 파일을 만들어 새 폰에서 열면 그대로 이어져요. iCloud 기기 백업으로 복원해도 함께 와요.</p>
-          </details>
+    <section class="foxes" data-part="afternoon" aria-labelledby="foxes-heading">
+      <div class="col">
+        <h2 id="foxes-heading" data-i18n="foxes.title">포도밭에 찾아온 숲 친구</h2>
+        <p class="lead" data-i18n="foxes.lead">울타리에 낀 엉덩이 셋 중 하나를 골라 첫 친구를 만나요. 송이를 채우면 새 친구가 와요.</p>
+        <div class="friends">
+          <div class="hills" aria-hidden="true"><i style="background-image:url(img/hills-afternoon.webp)"></i><i style="background-image:url(img/hills-afternoon.webp)"></i><i style="background-image:url(img/hills-afternoon.webp)"></i><i style="background-image:url(img/hills-afternoon.webp)"></i><i style="background-image:url(img/hills-afternoon.webp)"></i></div>
+        <button type="button" class="fox" data-fox="sion" aria-pressed="true">
+          <img src="img/sion.webp" width="340" height="400" alt="">
+          <span class="fox-name" data-i18n="foxes.sion.name">시온</span>
+          <span class="fox-trait" data-i18n="foxes.sion.trait">좋아하는 것: 그림책, 담요</span>
+        </button>
+        <button type="button" class="fox" data-fox="leo" aria-pressed="false">
+          <img src="img/leo.webp" width="340" height="400" alt="">
+          <span class="fox-name" data-i18n="foxes.leo.name">레오</span>
+          <span class="fox-trait" data-i18n="foxes.leo.trait">좋아하는 것: 달리기, 높이뛰기</span>
+        </button>
         </div>
+        <button type="button" class="card" id="card">
+          <img src="img/sion.webp" width="340" height="400" alt="">
+          <span><span class="line">"무당벌레가 내 코에서 쉬다 갔어"</span><span class="line">"쉿… 풀벌레가 자장가 연습하나 봐"</span><span class="line">"나비가 내 코를 꽃인 줄 알았나 봐"</span></span>
+        </button>
+        <p class="sr" id="said" aria-live="polite"></p>
+        <p class="note" data-i18n="foxes.note">누를 때마다 다른 말을 해요.</p>
+        <p class="more" data-i18n="foxes.more">송이를 채우면 이 친구들도 하나씩 찾아와요.</p>
+        <ul class="forest" aria-hidden="true"><li><img src="img/friend-41.webp" width="176" height="207" loading="lazy" alt=""></li><li><img src="img/friend-42.webp" width="176" height="207" loading="lazy" alt=""></li><li><img src="img/friend-43.webp" width="176" height="207" loading="lazy" alt=""></li><li><img src="img/friend-44.webp" width="176" height="207" loading="lazy" alt=""></li><li><img src="img/friend-45.webp" width="176" height="207" loading="lazy" alt=""></li><li><img src="img/friend-46.webp" width="176" height="207" loading="lazy" alt=""></li><li><img src="img/friend-47.webp" width="176" height="207" loading="lazy" alt=""></li><li><img src="img/friend-48.webp" width="176" height="207" loading="lazy" alt=""></li><li><img src="img/friend-49.webp" width="176" height="207" loading="lazy" alt=""></li><li><img src="img/friend-50.webp" width="176" height="207" loading="lazy" alt=""></li><li><img src="img/friend-51.webp" width="176" height="207" loading="lazy" alt=""></li><li><img src="img/friend-52.webp" width="176" height="207" loading="lazy" alt=""></li><li><img src="img/friend-53.webp" width="176" height="207" loading="lazy" alt=""></li><li><img src="img/friend-54.webp" width="176" height="207" loading="lazy" alt=""></li><li><img src="img/friend-55.webp" width="176" height="207" loading="lazy" alt=""></li></ul>
+      </div>
+    </section>
+
+    <section class="screens" data-part="afternoon" aria-labelledby="screens-heading">
+      <h2 class="col" id="screens-heading" data-i18n="screens.title">아이 손에 맞춘 화면</h2>
+      <div class="col shots">
+        <figure>
+          <div class="phone"><img data-shot="1" src="img/ko-1.jpg" width="600" height="1304" loading="lazy" alt=""></div>
+          <figcaption data-i18n="screens.caption1">여우랑 같이 붙이는 칭찬 스티커</figcaption>
+        </figure>
+        <figure>
+          <div class="phone"><img data-shot="2" src="img/ko-2.jpg" width="600" height="1304" loading="lazy" alt=""></div>
+          <figcaption data-i18n="screens.caption2">몰래 온 여우가 조금씩 다가와요</figcaption>
+        </figure>
+        <figure>
+          <div class="phone"><img data-shot="3" src="img/ko-3.jpg" width="600" height="1304" loading="lazy" alt=""></div>
+          <figcaption data-i18n="screens.caption3">한 송이가 차면 같이 주스를 만들어요</figcaption>
+        </figure>
+        <figure>
+          <div class="phone"><img data-shot="4" src="img/ko-4.jpg" width="600" height="1304" loading="lazy" alt=""></div>
+          <figcaption data-i18n="screens.caption4">친구들과 숲속 카페를 키워요</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="parents" data-part="afternoon" aria-labelledby="parents-heading">
+      <h2 class="col" id="parents-heading" data-i18n="parents.title">보호자를 위해</h2>
+      <div class="col points">
+        <div><h3 data-i18n="parents.1.title">하나부터 천천히</h3><p data-i18n="parents.1.body">약속은 하나로 시작해요. 한 송이를 채울 때마다 가지를 하나씩 늘려요(최대 4개).</p></div>
+        <div><h3 data-i18n="parents.2.title">보호자만 여는 문</h3><p data-i18n="parents.2.body">보호자 화면은 2초 동안 길게 눌러야 열려요. 실수로 붙인 포도알도 여기서 뗄 수 있어요.</p></div>
+        <div><h3 data-i18n="parents.3.title">형제자매도 함께</h3><p data-i18n="parents.3.body">아이마다 자기 포도밭이 있어요. 매일 알림도 정할 수 있어요.</p></div>
+        <div><h3 data-i18n="parents.4.title">폰을 바꿔도 그대로</h3><p data-i18n="parents.4.body">백업 파일로 기록을 옮겨요.</p></div>
+      </div>
+      <p class="col trust"><span data-i18n="trust.1">회원 가입 없음</span> <span aria-hidden="true">·</span> <span data-i18n="trust.2">광고 없음</span> <span aria-hidden="true">·</span> <span data-i18n="trust.3">추적 없음</span> <span aria-hidden="true">·</span> <span data-i18n="trust.4">인터넷 연결 없음</span></p>
+    </section>
+
+    <section class="night" data-part="night" aria-labelledby="faq-heading">
+      <h2 class="col" id="faq-heading" data-i18n="faq.title">자주 묻는 질문</h2>
+      <div class="col faq">
+        <details>
+          <summary><span data-i18n="faq.1.q">몇 살 아이에게 맞나요?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <p data-i18n="faq.1.a">글을 몰라도 누르기만 하면 되도록 만들었어요. 네 살쯤부터 초등 저학년까지 잘 맞아요.</p>
+        </details>
+        <details>
+          <summary><span data-i18n="faq.2.q">인터넷이 필요한가요?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <p data-i18n="faq.2.a">아니요. 모든 기록은 그 iPhone 안에만 저장되고, 앱은 인터넷에 연결하지 않아요.</p>
+        </details>
+        <details>
+          <summary><span data-i18n="faq.3.q">광고가 있나요?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <p data-i18n="faq.3.a">없어요. 아이가 보는 화면에도, 보호자 화면에도 광고는 없어요.</p>
+        </details>
+        <details>
+          <summary><span data-i18n="faq.4.q">폰을 바꾸면 기록은요?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <p data-i18n="faq.4.a">보호자 화면에서 백업 파일을 만들어 새 폰에서 열면 그대로 이어져요. iCloud 기기 백업으로 복원해도 함께 와요.</p>
+        </details>
+      </div>
+      <div class="close">
+        <div class="hills" aria-hidden="true"><i style="background-image:url(img/hills-night.webp)"></i><i style="background-image:url(img/hills-night.webp)"></i><i style="background-image:url(img/hills-night.webp)"></i><i style="background-image:url(img/hills-night.webp)"></i><i style="background-image:url(img/hills-night.webp)"></i></div>
+        <img class="far barn" src="img/barn.webp" width="320" height="288" loading="lazy" alt="">
+        <img class="far line-up" src="img/clothesline.webp" width="400" height="344" loading="lazy" alt="">
+        <img class="asleep" src="img/fox-asleep.webp" width="512" height="512" loading="lazy" alt="">
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-links">
-        <a href="support.html#ko" class="footer-link" id="link-support" data-i18n="footer.support">지원</a>
-        <a href="privacy.html#ko" class="footer-link" id="link-privacy" data-i18n="footer.privacy">개인정보처리방침</a>
-      </div>
-      <span>© 2026 Bockki Jang</span>
-    </div>
+  <footer>
+    <a href="support.html#ko" id="link-support" data-i18n="footer.support">지원</a>
+    <a href="privacy.html#ko" id="link-privacy" data-i18n="footer.privacy">개인정보처리방침</a>
+    <div>© 2026 Bockki Jang</div>
   </footer>
 
   <script>
@@ -1387,7 +377,7 @@
         description: '약속을 지킨 날, 아이가 직접 포도알을 붙이는 그림책 같은 칭찬 스티커 앱. 회원 가입, 광고, 추적이 없어요.',
         'hero.title1': '약속을 지키면',
         'hero.title2': '포도가 한 알 열려요',
-        'hero.lead': '약속을 지킨 날, 아이가 직접 포도알을 붙여요. 포도밭에 찾아온 여우와 포도를 나눠 먹고, 송이가 차면 숲 친구들의 선물이 와요.',
+        'hero.lead': '약속을 지킨 날, 아이가 직접 포도알을 붙여요. 포도밭에 몰래 들어온 여우가 포도 한 알씩에 조금씩 다가오고, 송이가 차면 둘이 숲속 카페를 열어요.',
         'hero.soon': '곧 App Store에서 만나요',
         'hero.alt': '포도 덩굴 아래에서 포도를 따는 아이와 그 아이를 올려다보는 여우',
         'story.title': '그림책 한 장처럼, 하루 한 알',
@@ -1396,33 +386,33 @@
         'story.2.title': '포도알 톡',
         'story.2.body': '약속을 지킨 날, 아이가 손가락으로 포도알을 붙여요. 하루에 한 알씩.',
         'story.3.title': '열네 알, 한 송이',
-        'story.3.body': '송이가 차는 동안 선물 상자가 열리고, 다 익은 송이는 포도 창고에 걸려요.',
-        'foxes.title': '포도밭에 찾아온 여우 친구',
-        'foxes.lead': '달콤한 냄새가 궁금해서 살짝 들어온 여우가 아이의 단짝이 돼요. 둘 중 한 친구를 골라요.',
-        'foxes.momo.name': '모모',
-        'foxes.momo.trait': '다정하고 조용해요. 네 기분을 먼저 물어봐요.',
-        'foxes.momo.line1': '"와… 반짝여"',
-        'foxes.momo.line2': '"오늘 기분은 어때?"',
-        'foxes.momo.line3': '"쉿… 나비가 앉았어"',
-        'foxes.leo.name': '레오',
-        'foxes.leo.trait': '씩씩하고 용감해요. 같이 도전하는 걸 좋아해요.',
-        'foxes.leo.line1': '"포도 열렸다! 봤어? 봤어?"',
-        'foxes.leo.line2': '"하이파이브!"',
-        'foxes.leo.line3': '"달리기 시합 할래?"',
+        'story.3.body': '일곱 번째 알에 선물 상자가 와요. 열네 알이 차면 여우와 같이 포도 주스를 만들고, 숲에서 새 친구가 카페 손님으로 찾아와요.',
+        'foxes.title': '포도밭에 찾아온 숲 친구',
+        'foxes.lead': '울타리에 낀 엉덩이 셋 중 하나를 골라 첫 친구를 만나요. 송이를 채우면 새 친구가 와요.',
+        'foxes.sion.name': "시온",
+        'foxes.sion.trait': "좋아하는 것: 그림책, 담요",
+        'foxes.sion.line1': "\"무당벌레가 내 코에서 쉬다 갔어\"",
+        'foxes.sion.line2': "\"쉿… 풀벌레가 자장가 연습하나 봐\"",
+        'foxes.sion.line3': "\"나비가 내 코를 꽃인 줄 알았나 봐\"",
+        'foxes.leo.name': "레오",
+        'foxes.leo.trait': "좋아하는 것: 달리기, 높이뛰기",
+        'foxes.leo.line1': "\"나 방금 개미랑 줄넘기했어! 개미가 이겼어\"",
+        'foxes.leo.line2': "\"언덕에서 데굴데굴 굴렀더니 세상이 빙글빙글\"",
+        'foxes.leo.line3': "\"달팽이한테 달리기 시합 하자고 했어\"",
         'foxes.note': '누를 때마다 다른 말을 해요.',
+        'foxes.more': '송이를 채우면 이 친구들도 하나씩 찾아와요.',
         'screens.title': '아이 손에 맞춘 화면',
-        'screens.hint': '왼쪽으로 넘겨 보세요',
-        'screens.caption1': '포도밭에 찾아온 여우',
-        'screens.caption2': '여우가 말을 거는 포도밭',
-        'screens.caption3': '숲 친구가 보낸 선물 상자',
-        'screens.caption4': '수확한 송이가 걸린 포도 창고',
+        'screens.caption1': '여우랑 같이 붙이는 칭찬 스티커',
+        'screens.caption2': '몰래 온 여우가 조금씩 다가와요',
+        'screens.caption3': '한 송이가 차면 같이 주스를 만들어요',
+        'screens.caption4': '친구들과 숲속 카페를 키워요',
         'parents.title': '보호자를 위해',
         'parents.1.title': '하나부터 천천히',
-        'parents.1.body': '약속은 하나로 시작하고, 잘 지키면 가지를 하나씩 늘려요(최대 5개).',
+        'parents.1.body': "약속은 하나로 시작해요. 한 송이를 채울 때마다 가지를 하나씩 늘려요(최대 4개).",
         'parents.2.title': '보호자만 여는 문',
         'parents.2.body': '보호자 화면은 2초 동안 길게 눌러야 열려요. 실수로 붙인 포도알도 여기서 뗄 수 있어요.',
         'parents.3.title': '형제자매도 함께',
-        'parents.3.body': '아이마다 자기 포도나무가 있어요. 매일 알림도 정할 수 있어요.',
+        'parents.3.body': '아이마다 자기 포도밭이 있어요. 매일 알림도 정할 수 있어요.',
         'parents.4.title': '폰을 바꿔도 그대로',
         'parents.4.body': '백업 파일로 기록을 옮겨요.',
         'trust.1': '회원 가입 없음',
@@ -1446,7 +436,7 @@
         description: 'A picture-book sticker chart for iPhone: on days a promise is kept, your child adds a grape to the vine. No sign-up, no ads, no tracking.',
         'hero.title1': 'A grape for',
         'hero.title2': 'every promise kept',
-        'hero.lead': 'Each day a promise is kept, your child adds a grape to the vine. Share grapes with a friendly fox, and when the bunch fills up, gifts arrive from forest friends.',
+        'hero.lead': 'Each day a promise is kept, your child adds a grape to the vine. A shy fox who snuck into the vineyard comes a little closer with every grape, and when the bunch fills up, the two open a Forest Cafe.',
         'hero.soon': 'Coming soon to the App Store',
         'hero.alt': 'A child picking grapes under the vine, and a fox looking up at the child',
         'story.title': 'Like a picture book, one grape a day',
@@ -1455,33 +445,33 @@
         'story.2.title': 'Tap a grape',
         'story.2.body': 'On days the promise is kept, your child taps a grape onto the vine. One a day.',
         'story.3.title': 'Fourteen grapes, one bunch',
-        'story.3.body': 'Gift boxes open as the bunch fills, and every ripe bunch hangs in the barn.',
-        'foxes.title': 'A fox friend in the vineyard',
-        'foxes.lead': "A curious fox followed the sweet smell into the vineyard and becomes your child's best friend. Pick one of two.",
-        'foxes.momo.name': 'Momo',
-        'foxes.momo.trait': 'Shy and gentle. Notices little things and asks how you feel.',
-        'foxes.momo.line1': '"Ooh… it\'s shining"',
-        'foxes.momo.line2': '"How do you feel today?"',
-        'foxes.momo.line3': '"Shh… a butterfly landed"',
-        'foxes.leo.name': 'Leo',
-        'foxes.leo.trait': 'Brave and full of energy. Loves trying new things with you.',
-        'foxes.leo.line1': '"A grape! See it? See it?"',
-        'foxes.leo.line2': '"High five!"',
-        'foxes.leo.line3': '"Want to race me?"',
+        'story.3.body': 'The 7th grape brings a gift box. At fourteen, your child and the fox make grape juice together, and a new friend comes out of the forest as a cafe guest.',
+        'foxes.title': 'Forest friends in the vineyard',
+        'foxes.lead': 'Your child picks one of three furry bottoms stuck in the fence to meet a very first friend. Each full bunch brings another friend along.',
+        'foxes.sion.name': "Sion",
+        'foxes.sion.trait': "Likes: picture books, blankets",
+        'foxes.sion.line1': "\"A ladybug took a nap on my nose\"",
+        'foxes.sion.line2': "\"Shh… The crickets are practicing a lullaby\"",
+        'foxes.sion.line3': "\"A butterfly thought my nose was a flower\"",
+        'foxes.leo.name': "Leo",
+        'foxes.leo.trait': "Likes: running, high jumps",
+        'foxes.leo.line1': "\"I jumped rope with an ant! The ant won\"",
+        'foxes.leo.line2': "\"I rolled down the hill! Now the world's spinning\"",
+        'foxes.leo.line3': "\"I asked a snail to race me\"",
         'foxes.note': 'Something new with every tap.',
+        'foxes.more': 'Fill a bunch, and one of these friends comes to visit.',
         'screens.title': 'Made for small hands',
-        'screens.hint': 'Swipe left to explore',
-        'screens.caption1': 'A fox wanders into the vineyard',
-        'screens.caption2': 'The fox chats in the vineyard',
-        'screens.caption3': 'A gift box from forest friends',
-        'screens.caption4': 'Harvested bunches in the barn',
+        'screens.caption1': 'Reward stickers, with a fox friend',
+        'screens.caption2': 'A shy fox comes a little closer',
+        'screens.caption3': "A full bunch? Let's make juice",
+        'screens.caption4': 'Grow a Forest Cafe with friends',
         'parents.title': 'For grown-ups',
         'parents.1.title': 'Start small',
-        'parents.1.body': 'Begin with one promise and add branches as it sticks (up to five).',
+        'parents.1.body': "Begin with one promise. Each bunch you fill makes room for one more (up to four).",
         'parents.2.title': 'A door only grown-ups open',
         'parents.2.body': "The grown-ups' page opens with a two-second press and hold. Undo a grape added by mistake there.",
         'parents.3.title': 'Siblings too',
-        'parents.3.body': 'Each child gets their own vine. Set a daily reminder if you like.',
+        'parents.3.body': 'Each child gets their own vineyard. Set a daily reminder if you like.',
         'parents.4.title': 'New phone, same vineyard',
         'parents.4.body': 'Move everything over with a backup file.',
         'trust.1': 'No sign-up',
@@ -1502,45 +492,45 @@
       },
       ja: {
         title: 'マスカット ごほうびシール',
-        description: '約束を守った日に、子どもが自分でぶどうをはる、絵本のようながんばりシールアプリ。会員登録、広告、トラッキングはありません。',
+        description: '約束を守った日に、子どもが自分でぶどうを貼る、絵本のようながんばりシールアプリ。会員登録、広告、トラッキングはありません。',
         'hero.title1': '約束を守ると',
         'hero.title2': 'ぶどうがひとつぶ実る',
-        'hero.lead': '約束を守った日は、子どもが自分でぶどうをペタッ。ぶどう畑にやってきたきつねとぶどうを分けあい、ふさがいっぱいになると森の友だちからプレゼントが届きます。',
+        'hero.lead': '約束を守った日は、子どもが自分でぶどうをペタッ。ぶどう畑にこっそり入ってきたきつねが、ひとつぶごとに少しずつ近づいてきて、ふさがいっぱいになると、ふたりで森のカフェをひらきます。',
         'hero.soon': 'まもなく App Store で',
         'hero.alt': 'ぶどうのつるの下でぶどうをとる子どもと、それを見あげるきつね',
         'story.title': '絵本のように、一日ひとつぶ',
         'story.1.title': '約束はひとつ',
         'story.1.body': '歯みがき、読書など、保護者と子どもでいっしょに決めます。最初はひとつから。',
         'story.2.title': 'ぶどうをペタッ',
-        'story.2.body': '約束を守った日は、子どもが指でぶどうをはります。一日ひとつぶずつ。',
+        'story.2.body': '約束を守った日は、子どもが指でぶどうを貼ります。一日ひとつぶずつ。',
         'story.3.title': '14つぶで、ひとふさ',
-        'story.3.body': 'ふさがたまる途中でプレゼントの箱がひらき、実ったふさはぶどうぐらに並びます。',
-        'foxes.title': 'ぶどう畑にやってきた きつねの友だち',
-        'foxes.lead': 'あまいにおいにさそわれてやってきたきつねが、子どもの大の仲よしに。2ひきから1ぴきを選びます。',
-        'foxes.momo.name': 'モモ',
-        'foxes.momo.trait': 'やさしくて しずか。さいしょに きもちを きいてくれるよ。',
-        'foxes.momo.line1': '「わあ… ひかってる」',
-        'foxes.momo.line2': '「きょうは どんな きもち?」',
-        'foxes.momo.line3': '「しーっ… ちょうちょが とまったよ」',
-        'foxes.leo.name': 'レオ',
-        'foxes.leo.trait': 'げんきで ゆうかん。いっしょに チャレンジするのが すき。',
-        'foxes.leo.line1': '「ぶどう できた! みた? みた?」',
-        'foxes.leo.line2': '「ハイタッチ!」',
-        'foxes.leo.line3': '「かけっこ しようよ!」',
+        'story.3.body': '7つぶめでプレゼントの箱が届きます。14つぶになったら、きつねといっしょにぶどうジュースをつくります。森から新しい友だちが、カフェのお客さんになってやってきます。',
+        'foxes.title': 'ぶどう畑にやってきた 森の友だち',
+        'foxes.lead': '柵の穴にはまった3つのおしりからひとつをえらんで、はじめての友だちに会います。ふさがいっぱいになると、新しい友だちがやってきます。',
+        'foxes.sion.name': "シオン",
+        'foxes.sion.trait': "すきな もの: えほん、もうふ",
+        'foxes.sion.line1': "「てんとうむしが はなに とまって くすぐったい」",
+        'foxes.sion.line2': "「しーっ… むしが こもりうたの れんしゅう」",
+        'foxes.sion.line3': "「ちょうちょが はなを おはなと まちがえた」",
+        'foxes.leo.name': "レオ",
+        'foxes.leo.trait': "すきな もの: かけっこ、たかい ジャンプ",
+        'foxes.leo.line1': "「ありと なわとび したよ! ありの かち」",
+        'foxes.leo.line2': "「ころころ ころがったら せかいが ぐるぐる」",
+        'foxes.leo.line3': "「かたつむりに かけっこ しようって いったよ」",
         'foxes.note': 'タップするたびに、ちがうことばを話します。',
+        'foxes.more': 'ふさがいっぱいになると、この友だちがひとりずつやってきます。',
         'screens.title': '小さな手にあわせた画面',
-        'screens.hint': '左へスワイプしてみてください',
-        'screens.caption1': 'ぶどう畑にやってきたきつね',
-        'screens.caption2': 'きつねが話しかけるぶどう畑',
-        'screens.caption3': '森の友だちからのプレゼントの箱',
-        'screens.caption4': '収穫したふさが並ぶぶどうぐら',
+        'screens.caption1': 'きつねと​一緒に貼る、​ごほうびシール',
+        'screens.caption2': 'こっそり来た​きつねが、​少しずつ近くに',
+        'screens.caption3': 'ひとふさ実ったら、​いっしょに​ジュース',
+        'screens.caption4': '友だちと​森のカフェを​育てよう',
         'parents.title': '保護者のために',
         'parents.1.title': 'ひとつから少しずつ',
-        'parents.1.body': '約束はひとつから。よく守れたら枝を1本ずつ増やせます(最大5つ)。',
+        'parents.1.body': "約束はひとつから。ひとふさ実るたびに、枝を1本ずつ増やせます（4本まで）。",
         'parents.2.title': '保護者だけが開ける扉',
-        'parents.2.body': '保護者画面は2秒の長押しで開きます。まちがえてはったぶどうもここで外せます。',
+        'parents.2.body': "保護者画面は2秒の長押しで開きます。まちがえて貼ったぶどうもここで外せます。",
         'parents.3.title': 'きょうだいでも',
-        'parents.3.body': '子どもごとに自分のぶどうの木があります。毎日のお知らせも設定できます。',
+        'parents.3.body': '子どもごとに自分のぶどう畑があります。毎日のお知らせも設定できます。',
         'parents.4.title': '機種変更しても',
         'parents.4.body': 'バックアップファイルで記録をそのまま移せます。',
         'trust.1': '会員登録なし',
@@ -1561,164 +551,64 @@
       }
     };
 
+    const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
+    let dict = COPY.ko, fox = 'sion', turn = 0;
+
+    // The fox's card: the line being said, then the two that come next
+    function speak(aloud) {
+      const says = [0, 1, 2].map(i => dict[`foxes.${fox}.line${(turn + i) % 3 + 1}`]);
+      $('#card img').src = `img/${fox}.webp`;
+      $$('#card .line').forEach((el, i) => { el.textContent = says[i]; });
+      $$('.fox').forEach(b => b.setAttribute('aria-pressed', b.dataset.fox === fox));
+      if (aloud) $('#said').textContent = says[0];
+    }
+    function next(name) {
+      turn = name === fox ? (turn + 1) % 3 : 0;
+      fox = name;
+      $('#card').classList.add('turning');
+      setTimeout(() => { speak(true); $('#card').classList.remove('turning'); }, 160);
+    }
+    $$('.fox').forEach(b => b.addEventListener('click', () => next(b.dataset.fox)));
+    $('#card').addEventListener('click', () => next(fox));
+
     function applyLang(lang) {
-      if (!COPY[lang]) lang = 'ko';
-      const dict = COPY[lang];
+      dict = COPY[lang];
       document.documentElement.lang = lang;
       document.title = dict.title;
-      const desc = document.querySelector('meta[name="description"]');
-      if (desc) desc.setAttribute('content', dict.description);
-
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (dict[key] !== undefined) {
-          el.textContent = dict[key];
-        }
-      });
-
-      document.querySelectorAll('.lang-btn').forEach(btn => {
-        btn.setAttribute('aria-current', btn.dataset.lang === lang ? 'true' : 'false');
-      });
-
-      document.querySelectorAll('[data-i18n-alt]').forEach(el => {
-        const key = el.getAttribute('data-i18n-alt');
-        if (dict[key] !== undefined) el.alt = dict[key];
-      });
-      document.querySelectorAll('[data-shot]').forEach(img => {
-        img.src = 'img/' + lang + '-' + img.dataset.shot + '.jpg';
-      });
-
-      const sup = document.getElementById('link-support');
-      const priv = document.getElementById('link-privacy');
-      if (sup) sup.href = 'support.html#' + lang;
-      if (priv) priv.href = 'privacy.html#' + lang;
+      $('meta[name="description"]').content = dict.description;
+      $$('[data-i18n]').forEach(el => { el.textContent = dict[el.dataset.i18n]; });
+      $$('[data-i18n-alt]').forEach(el => { el.alt = dict[el.dataset.i18nAlt]; });
+      $$('[data-shot]').forEach(img => { img.src = `img/${lang}-${img.dataset.shot}.jpg`; });
+      $$('[data-lang]').forEach(b => b.setAttribute('aria-current', b.dataset.lang === lang));
+      $('#link-support').href = 'support.html#' + lang;
+      $('#link-privacy').href = 'privacy.html#' + lang;
+      speak();
     }
-
-    document.querySelectorAll('.lang-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const lang = btn.dataset.lang;
-        applyLang(lang);
-        try { history.replaceState(null, '', '#' + lang); } catch (e) {}
-      });
-    });
+    $$('[data-lang]').forEach(b => b.addEventListener('click', () => {
+      applyLang(b.dataset.lang);
+      try { history.replaceState(null, '', '#' + b.dataset.lang); } catch (e) {}
+    }));
 
     // Language: the link's #ko/#en/#ja, else the first supported language in the browser's list, else English.
     // Other hashes (#top, #story) are page anchors and keep the current language.
-    (function initLang() {
-      const hash = location.hash.slice(1).toLowerCase();
-      const browser = (navigator.languages || [navigator.language]).map(l => (l || '').slice(0, 2).toLowerCase()).find(l => COPY[l]);
-      applyLang(COPY[hash] ? hash : browser || 'en');
-      addEventListener('hashchange', () => {
-        const h = location.hash.slice(1).toLowerCase();
-        if (COPY[h]) applyLang(h);
-      });
-    })();
+    const fromHash = () => { const h = location.hash.slice(1).toLowerCase(); return Object.hasOwn(COPY, h) && h; };
+    applyLang(fromHash() || (navigator.languages || [navigator.language]).map(l => (l || '').slice(0, 2).toLowerCase()).find(l => COPY[l]) || 'en');
+    addEventListener('hashchange', () => { if (fromHash()) applyLang(fromHash()); });
 
-    // Fox bubble tap warmth
-    document.querySelectorAll('.fox-bubble').forEach(bubble => {
-      bubble.addEventListener('click', () => {
-        bubble.classList.add('is-warm');
-        setTimeout(() => bubble.classList.remove('is-warm'), 450);
-      });
-    });
-
-    // Drag to scroll on phone rail
-    (function initRailDrag() {
-      const rail = document.getElementById('screens-rail');
-      if (!rail) return;
-      let isDown = false;
-      let startX = 0;
-      let scrollLeft = 0;
-
-      rail.addEventListener('mousedown', e => {
-        isDown = true;
-        startX = e.pageX - rail.offsetLeft;
-        scrollLeft = rail.scrollLeft;
-      });
-      window.addEventListener('mouseup', () => { isDown = false; });
-      rail.addEventListener('mousemove', e => {
-        if (!isDown) return;
-        e.preventDefault();
-        const x = e.pageX - rail.offsetLeft;
-        rail.scrollLeft = scrollLeft - (x - startX) * 1.2;
-      });
-    })();
-
-    // Motion choreography
-    (function initMotion() {
-      if (!document.documentElement.classList.contains('js-motion')) return;
-
-      const nav = document.querySelector('.anim-nav');
-      const lines = document.querySelectorAll('.hero-line');
-      const heroFades = document.querySelectorAll('.anim-hero-fade');
-      const sceneBox = document.querySelector('.hero-scene-box');
-      const grapes = document.querySelectorAll('.float-grape');
-      const iconLink = document.querySelector('.app-icon-link');
-
-      requestAnimationFrame(() => {
-        if (nav) nav.classList.add('is-in');
-        lines.forEach((line, i) => {
-          setTimeout(() => line.classList.add('is-in'), i * 140);
-        });
-        setTimeout(() => {
-          heroFades.forEach(el => el.classList.add('is-in'));
-        }, 340);
-        setTimeout(() => {
-          if (sceneBox) sceneBox.classList.add('is-in');
-          grapes.forEach((g, i) => {
-            setTimeout(() => g.classList.add('is-in'), i * 90);
-          });
-        }, 300);
-        setTimeout(() => {
-          if (iconLink) iconLink.classList.add('is-in');
-        }, 1200);
-      });
-
-      if (!('IntersectionObserver' in window)) {
-        document.querySelectorAll('.story-step, .gold-sparkle, .fox-card, .fox-bubble, .screen-item, .trust-band').forEach(el => el.classList.add('is-in'));
-        return;
-      }
-
-      const io = new IntersectionObserver((entries, obs) => {
-        entries.forEach(entry => {
-          if (!entry.isIntersecting) return;
-          const el = entry.target;
-
-          if (el.classList.contains('story-grid')) {
-            const steps = el.querySelectorAll('.story-step');
-            steps.forEach((step, i) => {
-              setTimeout(() => step.classList.add('is-in'), i * 120);
-            });
-            const sparkle = el.querySelector('.gold-sparkle');
-            if (sparkle) setTimeout(() => sparkle.classList.add('is-in'), 480);
-            obs.unobserve(el);
-          } else if (el.classList.contains('fox-grid')) {
-            const cards = el.querySelectorAll('.fox-card');
-            cards.forEach((card, i) => {
-              setTimeout(() => {
-                card.classList.add('is-in');
-                const bubbles = card.querySelectorAll('.fox-bubble');
-                bubbles.forEach((b, j) => {
-                  setTimeout(() => b.classList.add('is-in'), 200 + j * 250);
-                });
-              }, i * 120);
-            });
-            obs.unobserve(el);
-          } else if (el.classList.contains('screens-rail')) {
-            const items = el.querySelectorAll('.screen-item');
-            items.forEach((item, i) => {
-              setTimeout(() => item.classList.add('is-in'), i * 90);
-            });
-            obs.unobserve(el);
-          } else if (el.classList.contains('trust-band')) {
-            el.classList.add('is-in');
-            obs.unobserve(el);
-          }
-        });
-      }, { threshold: 0.15 });
-
-      document.querySelectorAll('.story-grid, .fox-grid, .screens-rail, .trust-band').forEach(el => io.observe(el));
-    })();
+    // The vine fills as the page is read, and takes the colour of the hour under it
+    const vine = $('#vine'), slots = $$('.slot'), parts = $$('main > section');
+    function walk() {
+      const end = document.documentElement.scrollHeight - innerHeight;
+      const ripe = Math.max(1, Math.min(14, Math.round(scrollY / end * 14) || 0));
+      slots.forEach((s, i) => s.classList.toggle('on', i < ripe));
+      vine.classList.toggle('boxed', ripe >= 7);
+      vine.classList.toggle('ripe', ripe === 14);
+      const line = vine.offsetHeight + 60;
+      vine.dataset.part = [...parts].filter(p => p.getBoundingClientRect().top < line).pop()?.dataset.part || 'morning';
+    }
+    addEventListener('scroll', walk, { passive: true });
+    addEventListener('resize', walk);
+    walk();
   </script>
 </body>
 </html>
