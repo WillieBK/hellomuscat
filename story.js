@@ -8,9 +8,8 @@ const T = {
     b1: "In the morning,<br>they meet", b2: "Hanbyeol, who keeps the vineyard, jumps. So does the fox. It backs away, never taking its eyes off her, and hides behind the bush.",
     c1: "One grape,<br>from a pocket", c2: "Hanbyeol sets the grape from her pocket down on the tree stump. Then she tiptoes away, so the fox won't be scared.",
     d1: "When no one<br>is looking", d2: "The fox creeps out, takes the grape in its mouth, and whoosh! Back into the bush, to eat it holding on with both paws.", d3: "She wants to give the fox more.",
-    e1: "Grapes grow only on days a promise is kept", promise: "Brush teeth",
-    k: ["Tap the sign to keep today's promise", "Pop! The fox grabbed the grape and ran back into the bush.", "The next day, it took one step out of the bush.", "One more step. Its tail is swishing.", "Now it stands right by the stump.", "For the first time, the fox took a grape from Hanbyeol's hand."],
-    f1: "Fourteen grapes,<br>two pairs of bare feet", f2: "When the bunch is full, the two climb into a big tub and stomp out grape juice. The sweet smell drifts off into the forest.",
+    e1: "Grapes grow only on days<br>a promise is kept", e2: "Each kept promise brings the fox one step closer. The fifth grape, it takes right from Hanbyeol's hand.", e3: "Tap a sign to keep a promise",
+    f1: "Fourteen grapes,<br>two pairs of bare feet", f2: "When the bunch is full, the two climb into a big tub and stomp out grape juice. The sweet smell drifts off into the forest.", f3: "Tap the tub to stomp the grapes",
     g1: "Peekaboo,<br>over the bush", g2: "Forest friends have followed the smell. Each full bunch brings one more, and your child picks who it will be.",
     h2: "And so the Forest Cafe<br>opened its doors", h3: "The fox who came to sneak grapes ended up running a cafe. The juice and jam they make together line up on its shelves.",
     i1: "Every kept promise<br>stays on the shelf", i2: "One jar holds fourteen days of brushing teeth. Another holds fourteen bedtime books. Tap a jar and its promises come back as pictures.",
@@ -29,9 +28,8 @@ const T = {
     b1: "朝、<br>ばったり会いました", b2: "畑の持ち主のハンビョルもびっくり、きつねもびっくり。きつねは目をはなさないまま、あとずさりして、しげみのうしろにかくれてしまいました。",
     c1: "ポケットの中の<br>ぶどうをひとつぶ", c2: "ハンビョルは、ポケットにあったぶどうを切りかぶにそっとおきました。きつねがこわがらないように、ぬき足さし足、はなれます。",
     d1: "だれもいなくなったら、<br>そろり、そろり", d2: "きつねはぶどうをぱくっとくわえて、しげみへさっ！ かくれて、両手でだいじに持って食べました。", d3: "もっとぶどうをあげたいな。",
-    e1: "ぶどうは、<br>約束を守った日にだけ実ります", promise: "はみがき",
-    k: ["ふだを押して、きょうの約束を守ってみてください", "ポン！ きつねはぶどうをくわえて、しげみへにげていきました。", "つぎの日、きつねはしげみから一歩出てきました。", "もう一歩。しっぽがゆれています。", "もう、切りかぶのすぐそばまで来ました。", "はじめて、ハンビョルの手からぶどうを受けとりました。"],
-    f1: "14つぶ集まったら、<br>はだしでぴょんぴょん", f2: "ひとふさがいっぱいになった日、ふたりは大きなおけに入って、ぶどうジュースをつくります。あまいにおいが、森へ広がっていきます。",
+    e1: "ぶどうは、<br>約束を守った日にだけ実ります", e2: "約束を守るたびに、きつねが一歩ずつ近づきます。5つぶめは、ハンビョルの手からもらいます。", e3: "ふだを押して、約束を守ってみてください",
+    f1: "14つぶ集まったら、<br>はだしでぴょんぴょん", f2: "ひとふさがいっぱいになった日、ふたりは大きなおけに入って、ぶどうジュースをつくります。あまいにおいが、森へ広がっていきます。", f3: "おけをトントン押して、ぶどうをふんでみてください",
     g1: "しげみのむこうから<br>ひょっこり", g2: "においにさそわれてやってきた、森の友だちです。ひとふさ実るたびに一ぴきずつ。だれと友だちになるかは、子どもがえらびます。",
     h2: "こうして、<br>森のカフェがひらきました", h3: "ぶどうをこっそり食べにきたきつねが、いつのまにかカフェの店長さんに。ふたりでつくったジュースやジャムが、棚にならんでいきます。",
     i1: "約束を守った日々が、<br>棚に残ります", i2: "このびんには、はみがき14回。あのびんには、絵本14さつ。びんを押すと、その日の約束が絵で見えます。",
@@ -50,19 +48,39 @@ root.classList.add("js");
 const { sin, cos, exp, PI, max, min } = Math, clamp = (v) => min(1, max(0, v)), smooth = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
 
 /* ---- words ---- */
-T.ko = { title: document.title, desc: $('meta[name="description"]').content, k: [$(".tell").textContent, "톡! 여우가 포도를 물고 덤불로 휙 달아났어요.", "다음 날, 여우가 덤불 밖으로 한 걸음 나왔어요.", "또 한 걸음. 꼬리가 살랑거려요.", "이제 그루터기 바로 옆까지 왔어요.", "처음으로, 한별이 손에서 포도를 받았어요."] };
+T.ko = { title: document.title, desc: $('meta[name="description"]').content };
 for (const el of $$("[data-t]")) T.ko[el.dataset.t] ??= el.innerHTML;
-let lang = "ko", day = 0;
+let lang = "ko";
 function speak(next) {
   lang = T[next] ? next : "en"; root.lang = lang; document.title = T[lang].title; $('meta[name="description"]').content = T[lang].desc;
-  for (const el of $$("[data-t]")) if (el.dataset.t !== "k0") el.innerHTML = T[lang][el.dataset.t];
-  $(".tell").textContent = T[lang].k[day];
+  for (const el of $$("[data-t]")) el.innerHTML = T[lang][el.dataset.t];
   for (const b of $$("[data-lang]")) b.setAttribute("aria-current", String(b.dataset.lang === lang));
   for (const b of $$(".rump")) b.setAttribute("aria-label", T[lang].tapme);
   for (const img of $$("[data-shot]")) img.src = `img/${lang}-${img.dataset.shot}.jpg`;
   const open = $('[data-v="open"]'); if (open.dataset.lang !== lang) { open.dataset.lang = lang; film(open); }
+  for (const box of $$("[data-app]")) if (box.dataset.lang !== lang) { box.dataset.lang = lang; $("img", box).src = `play/${box.dataset.app}-${lang}.webp`; if ($("iframe", box)) { shut(box); run(box); } }
 }
 for (const b of $$("[data-lang]")) b.onclick = () => { speak(b.dataset.lang); try { localStorage.setItem("lang", b.dataset.lang); } catch { /* private window */ } };
+
+/* ---- the app's own scenes (play/: scripts/site-play.mjs), run while they are near; their first picture before and after ---- */
+function run(box) {
+  if ($("iframe", box)) return;
+  const f = document.createElement("iframe"); f.title = $("h2", box.parentElement).textContent; f.src = `play/index.html?scene=${box.dataset.app}&lang=${lang}`; box.append(f);
+}
+function shut(box) { $("iframe", box)?.remove(); delete box.dataset.on; }
+/* It is read as it comes near, and begins once it is seen. */
+function go(box) { if (box.dataset.seen !== undefined) $("iframe", box)?.contentWindow.postMessage({ muscat: "go" }, location.origin); }
+addEventListener("message", (e) => {
+  if (e.origin !== location.origin) return;
+  const box = $$("[data-app]").find((b) => b.dataset.app === e.data?.scene); if (!box || !$("iframe", box)) return; // by its name: `source` was not the frame for what it sent later
+  if (e.data?.muscat === "here") go(box); else if (e.data?.muscat === "ready") box.dataset.on = "";
+});
+const close = new IntersectionObserver((all) => { for (const e of all) if (e.isIntersecting) run(e.target); }, { rootMargin: "60% 0px" });
+const far = new IntersectionObserver((all) => { for (const e of all) if (e.isIntersecting) run(e.target); else shut(e.target); }, { rootMargin: "25% 0px" });
+const look = new IntersectionObserver((all) => { for (const e of all) if (e.intersectionRatio >= 0.45) { e.target.dataset.seen = ""; go(e.target); } else delete e.target.dataset.seen; }, { threshold: [0, 0.45] });
+/* The child is drawn with WebGL: without it the first picture stays. */
+function draws() { const g = document.createElement("canvas").getContext("webgl"); g?.getExtension("WEBGL_lose_context")?.loseContext(); return !!g; }
+{ const watch = () => { if (draws()) for (const box of $$("[data-app]")) { far.observe(box); close.observe(box); look.observe(box); } }; if (document.readyState === "complete") watch(); else addEventListener("load", () => setTimeout(watch, 300), { once: true }); }
 
 /* ---- the moving pages: read as they come near, played once as they are reached; the last picture stays ---- */
 const near = new IntersectionObserver((all) => { for (const e of all) if (e.isIntersecting) { const v = $("video", e.target); if (v && !v.src) { v.src = v.dataset.src; v.load(); } } }, { rootMargin: "30% 0px" });
@@ -86,7 +104,7 @@ let first = "ko"; try { first = localStorage.getItem("lang") ?? ""; } catch { fi
 if (!first) { const want = (navigator.language || "ko").slice(0, 2); first = ["ko", "ja"].includes(want) ? want : "en"; }
 speak(new URLSearchParams(location.search).get("lang") ?? first);
 
-/* ---- the fence: how a stuck fox struggles is the app's own (lib/story/film-moves.ts rearStuck) ---- */
+/* ---- the fence: how a stuck fox struggles is as the app's first film had it, till the scene went (2026-12-30) ---- */
 const HOLES = [{ x: -705, foot: 1990, fox: "06", each: 3.7, side: 1 }, { x: -313, foot: 2010, fox: "03", each: 3.1, side: 1 }, { x: 313, foot: 2010, fox: "05", each: 3.3 }, { x: 705, foot: 1990, fox: "01", each: 2.9 }, { x: 1086, foot: 2010, fox: "04", each: 3.8 }, { x: 1734, foot: 2010, fox: "05", each: 3.5, side: 1 }, { x: 2115, foot: 1990, fox: "03", each: 3, side: 1 }];
 const rumps = HOLES.map((h, i) => {
   const b = document.createElement("button"); b.type = "button"; b.className = "rump"; if (h.side) { b.dataset.side = ""; b.tabIndex = -1; b.setAttribute("aria-hidden", "true"); }
@@ -135,28 +153,4 @@ const come = new IntersectionObserver((all) => { for (const e of all) if (e.isIn
 for (const el of $$(".words, .paws")) come.observe(el);
 $$(".paws").forEach((box, k) => { for (let i = 0; i < 9; i++) { const p = document.createElement("i"), x = k % 2 ? 78 - i * 7 : 22 + i * 7; p.style.cssText = `--l:${x};--t:${8 + i * 9.5 + (i % 2 ? 9 : -5)};--r:${k % 2 ? -118 : 118}deg;--n:${i}`; box.append(p); } });
 
-/* ---- the promise kept: five days with the fox ---- */
-const vine = $(".vine"), foxy = $(".keep .foxy"), post = $(".post"), tell = $(".tell"), kids = Object.fromEntries($$("[data-kid]").map((el) => [el.dataset.kid, el]));
-const COLORS = ["muscat", "kyoho", "concord"], AT = [[1190, 1800, 0.86], [1190, 1800, 0.86], [985, 1870, 0.94], [885, 1890, 0.97], [790, 1893, 1], [712, 1893, 1]];
-for (let i = 0; i < 14; i++) { const s = document.createElement("i"); s.style.setProperty("--i", i); s.innerHTML = `<img class="e" src="story/grape-empty.webp" alt=""><img class="g" src="img/grape-${COLORS[(i * 2) % 3]}.webp" alt="">`; vine.append(s); }
-const spots = $$("i", vine), pose = (p) => { for (const [k, el] of Object.entries(kids)) el.hidden = k !== p; };
-function stand(n) { const [x, y, k] = AT[n]; foxy.style.setProperty("--fx", x); foxy.style.setProperty("--fy", y); foxy.style.setProperty("--fk", k); foxy.toggleAttribute("data-in", n < 2); }
-stand(0);
-const hop = (el, h, ms, turn = 0) => (calm ? null : el.animate([{ transform: "none" }, { transform: "scale(1.06, .92)", offset: 0.18 }, { transform: `translateY(-${h}%) rotate(${turn}deg) scale(.97, 1.05)`, offset: 0.52 }, { transform: "scale(1.05, .94)", offset: 0.84 }, { transform: "none" }], { duration: ms, easing: "ease-in-out" }));
-const wait = (ms) => new Promise((go) => setTimeout(go, calm ? 0 : ms));
-async function flyTo(i) {
-  const a = post.getBoundingClientRect(), z = spots[i].getBoundingClientRect(), img = document.createElement("img"); img.src = $(".g", spots[i]).src; img.alt = ""; img.className = "fly"; document.body.append(img);
-  const x0 = a.left + a.width / 2 - 23, y0 = a.top + a.height * 0.2 - 23, x1 = z.left + z.width / 2 - 23, y1 = z.top + z.height / 2 - 23;
-  if (!calm) await img.animate([{ transform: `translate(${x0}px, ${y0}px) scale(.3)`, opacity: 0 }, { transform: `translate(${x0}px, ${y0 - 60}px) scale(1.15)`, opacity: 1, offset: 0.3 }, { transform: `translate(${x1}px, ${y1}px) scale(${z.width / 46})`, opacity: 1 }], { duration: 850, easing: "cubic-bezier(.4, 0, .3, 1)" }).finished;
-  img.remove(); spots[i].dataset.on = "";
-}
-post.onclick = async () => {
-  if (post.dataset.off !== undefined || day >= 5) return;
-  post.dataset.off = ""; navigator.vibrate?.(10); post.style.rotate = "-5deg"; const n = ++day;
-  await flyTo(n - 1); pose("cheer"); hop(kids.cheer, 5, 620); tell.textContent = T[lang].k[n];
-  if (n === 1) { stand(2); hop($("img", foxy), 12, 700); await wait(900); stand(1); hop($("img", foxy), 16, 620); } else { await wait(420); stand(n); hop($("img", foxy), n === 5 ? 9 : 13, 760, n % 2 ? 3 : -3); }
-  await wait(900); pose(n === 5 ? "share" : "stand"); post.style.rotate = "";
-  if (n < 5) { delete post.dataset.off; return; }
-  for (let i = 5; i < 14; i++) { await wait(130); spots[i].dataset.on = ""; } // and the days go on, to a full bunch
-};
 $$(".guests ul")[0].innerHTML = [...Array(15).keys(), ...Array(15).keys()].map((i) => `<li><img src="img/friend-${41 + i}.webp" alt="" loading="lazy"></li>`).join("");

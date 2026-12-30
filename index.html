@@ -103,36 +103,17 @@
     .paws i { position: absolute; width: 22px; height: 24px; left: calc(var(--l) * 1%); top: calc(var(--t) * 1%); rotate: var(--r); opacity: 0; transition: opacity .5s calc(var(--n) * .16s); background: currentColor; -webkit-mask: var(--paw) center / contain no-repeat; mask: var(--paw) center / contain no-repeat; --paw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 48'%3E%3Cellipse cx='22' cy='33' rx='12' ry='11'/%3E%3Cellipse cx='7' cy='21' rx='5' ry='7' transform='rotate(-18 7 21)'/%3E%3Cellipse cx='17' cy='10' rx='5' ry='8' transform='rotate(-6 17 10)'/%3E%3Cellipse cx='29' cy='10' rx='5' ry='8' transform='rotate(6 29 10)'/%3E%3Cellipse cx='38' cy='21' rx='5' ry='7' transform='rotate(18 38 21)'/%3E%3C/svg%3E"); }
     .paws[data-in] i, html:not(.js) .paws i { opacity: .32; }
 
-    /* 3 · the promise: the reader keeps it */
-    .keep { --next: #fbe7b4; background: #fdf6e3; --u: max(100svh / 2140, 100vw / 3300); }
-    @media (max-aspect-ratio: 3/5) { .keep { --u: calc(100vw / 1290); } }
-    .keep .ask { position: absolute; z-index: 8; left: 0; right: 0; top: clamp(78px, 11svh, 120px); padding: 0 var(--gut); text-align: center; }
-    .keep h2 { font-size: clamp(28px, 4vw, 54px); line-height: 1.26; letter-spacing: -.015em; text-wrap: balance; }
-    .vine { position: relative; width: min(94vw, 760px); aspect-ratio: 390 / 55; margin: clamp(10px, 2.4svh, 26px) auto 0; }
-    .vine > img { position: absolute; left: 0; top: 14%; width: 100%; }
-    .vine i { position: absolute; left: calc((13 + 26.2 * var(--i)) / 390 * 100%); top: 49%; width: 6.15%; aspect-ratio: 1; }
-    .vine i img { position: absolute; inset: 0; width: 100%; }
-    .vine i .g { scale: 0; transition: scale .5s cubic-bezier(.2, 1.9, .4, 1); }
-    .vine i[data-on] .g { scale: 1.06; } .vine i[data-on] .e { opacity: 0; }
+    /* 3 · two of the app's own scenes (site/play/), to be tapped as in the app; its first picture stands there till it runs */
+    .app { position: relative; justify-self: center; width: min(90vw, 42svh, 430px); aspect-ratio: 402 / 800; border: 5px solid #fffaf0; border-radius: 34px; overflow: hidden; background: #fdf6e3; box-shadow: 0 24px 60px rgba(92, 66, 30, .26); isolation: isolate; }
+    .app img, .app iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .app iframe { opacity: 0; transition: opacity .4s; } .app[data-on] iframe { opacity: 1; }
+    .words .hint { display: inline-block; margin-top: 22px; padding: 9px 18px; border-radius: 20px; background: rgba(255, 251, 240, .92); font-size: 15px; line-height: 1.5; }
+    @media (max-width: 800px), (max-aspect-ratio: 4/5) { .app { order: -1; width: min(86vw, 43svh, 430px); margin: 14px 0 10px; } }
+    /* The two on the last page */
     .actor { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; }
-    @media (max-aspect-ratio: 3/5) and (max-height: 700px) { .keep .ask { top: 60px; } .keep h2 { font-size: 24px; } .vine { margin-top: 6px; } }
     .kid { z-index: 4; width: calc(616 * var(--u)); left: calc((var(--kx) - 308) * var(--u)); top: calc((1893 - 992) * var(--u)); transition: opacity .25s; --kx: 420; }
-    .kid[hidden] { display: block; opacity: 0; }
     .foxy { width: calc(544 * var(--u)); left: calc(-272 * var(--u)); top: calc(-597 * var(--u)); z-index: 3; transition: transform .75s cubic-bezier(.35, .1, .3, 1); transform-origin: 50% 93.3%; transform: translate(calc(var(--fx) * var(--u)), calc(var(--fy) * var(--u))) scale(var(--fk)); }
     .foxy img { width: 100%; transform-origin: 50% 93%; }
-    .bb { z-index: 1; width: calc(560 * var(--u)); left: calc(985 * var(--u)); top: calc(1240 * var(--u)); } .bf { z-index: 3; width: calc(600 * var(--u)); left: calc(960 * var(--u)); top: calc(1640 * var(--u)); }
-    .foxy[data-in] { z-index: 2; }
-    .post { position: absolute; z-index: 9; left: calc(50% - 760 * var(--u)); bottom: clamp(108px, 17svh, 170px); translate: -50% 0; width: clamp(110px, 17svh, 170px); transition: rotate .3s, scale .2s; transform-origin: 50% 100%; }
-    @media (max-aspect-ratio: 1/1) { .post { left: 50%; bottom: clamp(92px, 12.5svh, 120px); width: clamp(84px, 11.5svh, 104px); } }
-    .post:active { scale: .95; }
-    .post img { width: 100%; }
-    .post .ic { position: absolute; left: 27%; top: 9%; width: 46%; }
-    .post b { position: absolute; left: 50%; top: 58%; translate: -50% 0; padding: 3px 14px; border-radius: 14px; background: #fffaf0; font: 700 clamp(14px, 1.9svh, 17px)/1.5 var(--serif); white-space: nowrap; box-shadow: 0 2px 6px rgba(80, 50, 20, .25); }
-    .post::before { content: ""; position: absolute; inset: -14px -14px 40%; border-radius: 50%; background: radial-gradient(#ffe9a8, transparent 68%); opacity: 0; animation: glow 2.2s ease-in-out infinite; z-index: -1; }
-    .post[data-off] { pointer-events: none; } .post[data-off]::before { animation: none; }
-    @keyframes glow { 50% { opacity: 1; } }
-    .tell { position: absolute; z-index: 9; left: 50%; bottom: max(18px, 2.6svh); translate: -50% 0; width: min(92vw, 620px); min-height: 64px; display: grid; place-items: center; padding: 10px 22px; border-radius: 20px; background: rgba(255, 251, 240, .95); font-size: clamp(15px, 1.9svh, 18px); line-height: 1.5; text-align: center; box-shadow: 0 6px 24px rgba(110, 80, 30, .16); }
-    .fly { position: fixed; z-index: 40; width: 46px; pointer-events: none; }
 
     /* 4 · the guests */
     .guests { padding: 10px 0 60px; overflow: hidden; text-align: center; }
@@ -200,19 +181,10 @@
     <div class="paws"></div>
     <section class="spread" data-page="#fbf0d6"><div class="words"><h2 data-t="d1">아무도 없을 때,<br>살금살금</h2><p data-t="d2">여우는 포도를 앙 물고 덤불로 휙! 숨어서 두 손으로 꼭 쥐고 냠냠 먹었어요.</p><p class="say" data-t="d3">여우에게 포도를 더 주고 싶어요.</p></div><div class="art" data-v="sneak"><img src="story/sneak-still.webp" alt="" loading="lazy"></div></section>
 
-    <section class="land keep" data-page="#fdf6e3" id="keep">
-      <div class="view"><picture><source media="(max-aspect-ratio: 3/5)" srcset="story/morning-tall.webp"><img class="scene" src="story/morning-wide.webp" alt="" loading="lazy"></picture>
-        <img class="actor bb" src="story/bush-back.webp" alt="" loading="lazy"><img class="actor bf" src="story/bush-front.webp" alt="" loading="lazy">
-        <img class="actor kid" data-kid="stand" src="story/kid-stand.webp" alt="" loading="lazy"><img class="actor kid" data-kid="share" src="story/kid-share.webp" alt="" loading="lazy" hidden><img class="actor kid" data-kid="cheer" src="story/kid-cheer.webp" alt="" loading="lazy" hidden>
-        <span class="actor foxy" data-in><img src="story/fox.webp" alt="" loading="lazy"></span></div>
-      <img class="corner l" src="story/morning-grass-l.webp" alt="" loading="lazy"><img class="corner r" src="story/morning-grass-r.webp" alt="" loading="lazy">
-      <div class="ask"><h2 data-t="e1">포도는 약속을 지킨 날에만 열려요</h2><div class="vine" aria-hidden="true"><img src="story/vine.webp" alt=""></div></div>
-      <button class="post" type="button"><img src="img/sign.webp" alt=""><img class="ic" src="img/teeth.webp" alt=""><b data-t="promise">양치하기</b></button>
-      <p class="tell" role="status" data-t="k0">팻말을 눌러 오늘의 약속을 지켜 주세요</p>
-    </section>
+    <section class="spread" data-page="#fdf6e3"><div class="app" data-app="home"><img src="play/home-ko.webp" alt="" loading="lazy"></div>
+      <div class="words"><h2 data-t="e1">포도는 약속을<br>지킨 날에만 열려요</h2><p data-t="e2">약속을 지킬 때마다 여우가 한 걸음씩 다가와요. 다섯 번째 포도는 한별이 손에서 받아요.</p><p class="hint" data-t="e3">팻말을 눌러 약속을 지켜 보세요</p></div></section>
 
-    <section class="spread" data-page="#fbe7b4"><div class="art" data-v="juice" data-loop><img src="story/juice-still.webp" alt="" loading="lazy"></div>
-      <div class="words"><h2 data-t="f1">열네 알이 모이면<br>맨발로 폴짝폴짝</h2><p data-t="f2">포도 한 송이가 가득 찬 날, 둘은 커다란 통에 들어가 포도 주스를 만들어요. 달콤한 냄새가 바람을 타고 숲으로 퍼져요.</p></div></section>
+    <section class="spread" data-page="#fbe7b4"><div class="words"><h2 data-t="f1">열네 알이 모이면<br>맨발로 폴짝폴짝</h2><p data-t="f2">포도 한 송이가 가득 찬 날, 둘은 커다란 통에 들어가 포도 주스를 만들어요. 달콤한 냄새가 바람을 타고 숲으로 퍼져요.</p><p class="hint" data-t="f3">통을 톡톡 눌러 포도를 밟아 보세요</p></div><div class="app" data-app="juice"><img src="play/juice-ko.webp" alt="" loading="lazy"></div></section>
     <div class="paws"></div>
     <section class="spread" data-page="#fbe7b4"><div class="words"><h2 data-t="g1">덤불 너머로<br>빼꼼</h2><p data-t="g2">냄새를 따라온 숲 친구들이에요. 송이를 채울 때마다 한 마리씩, 아이가 직접 골라 친구가 돼요.</p></div><div class="art" data-v="friends" data-loop><img src="story/friends-still.webp" alt="" loading="lazy"></div></section>
     <section class="spread" data-page="#f3cf96"><div class="art" data-v="open"><img src="story/open-ko-still.webp" alt="" loading="lazy"></div>
